@@ -230,9 +230,11 @@ def materialize(
                 for win in windows(ep, pre, post):
                     if ds is not None:
                         write_episode(ds, src, ep, win)
-                    with _sidecars(root) if encoding else nullcontext(streams) as (
-                        segments,
-                        frames,
+                    with (
+                        _sidecars(root) if encoding else nullcontext(streams) as (
+                            segments,
+                            frames,
+                        )
                     ):
                         segment = dict(
                             output_episode=count,

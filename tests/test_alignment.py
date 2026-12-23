@@ -2,6 +2,7 @@
 
 import json
 from fractions import Fraction
+from pathlib import Path
 
 import numpy as np
 import pyarrow.parquet as pq
@@ -143,6 +144,36 @@ def test_visual_identity(make, tmp_path, fps, codec):
     moved = out.rename(tmp_path / "moved")
     assert_timeline(moved, fps)
     assert verify(src, moved)["camera_frames"] == 2 * len(EXPECTED)
+
+
+def test_encoder_cannot_write_to_open_sidecars(make, tmp_path, monkeypatch):
+    """Simulate native diagnostics sent to a reused open file handle."""
+    from chunkbias import export
+
+    src = recording(make)
+    out = tmp_path / "out"
+    handles = []
+    original_open = Path.open
+    encode_episode = export.write_episode
+
+    def track(path, *args, **kwargs):
+        stream = original_open(path, *args, **kwargs)
+        if path.name in {"frames.jsonl", "windows.jsonl"} and stream.writable():
+            handles.append(stream)
+        return stream
+
+    def noisy_encoder(*args):
+        for stream in handles:
+            if not stream.closed:
+                stream.write("[libx264] frame I:1\n")
+        encode_episode(*args)
+
+    monkeypatch.setattr(Path, "open", track)
+    monkeypatch.setattr(export, "write_episode", noisy_encoder)
+    run(src, output=out, pre=2 / 15, post=2 / 15, lerobot=True)
+    assert handles and all(stream.closed for stream in handles)
+    assert len(jsonl(out / "windows.jsonl")) == len(CUTS)
+    assert_timeline(out, 15)
 
 
 def test_reject_nonlocal_video_clock(make, tmp_path):

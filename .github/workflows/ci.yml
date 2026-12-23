@@ -35,4 +35,5 @@ jobs:
           cache-dependency-path: constraints-windows-py312.txt
       - run: python -m pip install -c constraints-windows-py312.txt ".[export,test]"
       - run: python -m pip check
-      - run: python -m pytest -q
+      # Leave the native FFmpeg stderr handle stable across tests on Windows.
+      - run: python -m pytest -q --capture=sys

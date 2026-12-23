@@ -5,6 +5,7 @@ import math
 import tempfile
 from collections import Counter
 from collections.abc import Iterator
+from contextlib import contextmanager, nullcontext
 from dataclasses import asdict
 from pathlib import Path
 
@@ -178,6 +179,15 @@ def parent_clips(root):
     )
 
 
+@contextmanager
+def _sidecars(root: Path):
+    with (
+        (root / "windows.jsonl").open("a", encoding="utf-8") as segments,
+        (root / "frames.jsonl").open("a", encoding="utf-8") as frames,
+    ):
+        yield segments, frames
+
+
 def materialize(
     src: Source,
     adapter: Adapter,
@@ -201,10 +211,10 @@ def materialize(
             ds = writer(src, root)
         else:
             root.mkdir()
-        with (
-            (root / "windows.jsonl").open("w", encoding="utf-8") as segments,
-            (root / "frames.jsonl").open("w", encoding="utf-8") as frames,
-        ):
+        # With redirected stderr on Windows a native codec can retain a stale
+        # handle. Keep writable provenance files closed during video encoding.
+        encoding = lerobot and bool(src.videos)
+        with nullcontext() if encoding else _sidecars(root) as streams:
             for ep in scan(src, adapter, report, lerobot, lerobot or check_videos):
                 if report["severity"]["ERROR"]:
                     continue
@@ -220,31 +230,35 @@ def materialize(
                 for win in windows(ep, pre, post):
                     if ds is not None:
                         write_episode(ds, src, ep, win)
-                    segment = dict(
-                        output_episode=count,
-                        output_from=length,
-                        clock=ep.clock,
-                        source_ranges=ep.meta.get("intervention_ranges"),
-                        **asdict(win),
-                    )
-                    print(json.dumps(segment, allow_nan=False), file=segments)
-                    selected = ep.rows.select([k for k in BASE if k in ep.rows.column_names])
-                    for j, row in enumerate(
-                        selected.slice(win.start, win.stop - win.start).to_pylist()
+                    with _sidecars(root) if encoding else nullcontext(streams) as (
+                        segments,
+                        frames,
                     ):
-                        idx = win.start + j
-                        control = ep.controls[idx]
-                        entry = dict(
+                        segment = dict(
                             output_episode=count,
-                            output_frame=j,
-                            output_index=length,
-                            source=row,
-                            authority=control,
-                            correction=control == Control.HUMAN,
-                            labels=ep.labels[idx],
+                            output_from=length,
+                            clock=ep.clock,
+                            source_ranges=ep.meta.get("intervention_ranges"),
+                            **asdict(win),
                         )
-                        print(json.dumps(entry, allow_nan=False), file=frames)
-                        length += 1
+                        print(json.dumps(segment, allow_nan=False), file=segments)
+                        selected = ep.rows.select([k for k in BASE if k in ep.rows.column_names])
+                        for j, row in enumerate(
+                            selected.slice(win.start, win.stop - win.start).to_pylist()
+                        ):
+                            idx = win.start + j
+                            control = ep.controls[idx]
+                            entry = dict(
+                                output_episode=count,
+                                output_frame=j,
+                                output_index=length,
+                                source=row,
+                                authority=control,
+                                correction=control == Control.HUMAN,
+                                labels=ep.labels[idx],
+                            )
+                            print(json.dumps(entry, allow_nan=False), file=frames)
+                            length += 1
                     count += 1
     finally:
         if ds is not None:

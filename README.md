@@ -1,0 +1,97 @@
+# ChunkBias
+
+**Measuring how action chunking changes human supervision in robot learning.**
+
+Across 5,829 human corrections, the last ten actions appeared as targets **7.86×** as often as the first ten. Stopping at hand-back raised the ratio to **12.00×**.
+
+We started one 100-action window at every human-controlled frame in [BodenAI’s RW-RL-HIL-Dataset](https://huggingface.co/datasets/BodenAI/RW-RL-HIL-Dataset/tree/9290f5a96dc91ea58256e81d9ce2dd9621890b51). Each window included its start and stopped at the episode boundary. We ignored padding and masked policy actions. The comparison uses corrections of at least 20 actions so the two groups never overlap.
+
+![Mean target appearances per action at horizon 100. Masking policy actions gives 8.45 for the first ten and 66.42 for the last ten. Stopping at hand-back gives 5.50 and 66.03.](docs/first-last.svg)
+
+[Read the technical article](docs/training-exposure.md) · [Explore the offline report](docs/training-exposure.html)
+
+On GitHub, open the report link, click **Download raw file**, then open the saved HTML in a browser. From a checkout, open `docs/training-exposure.html` directly. All plots and controls work offline.
+
+## Why the start matters
+
+A takeover can be a target in a window that started during a *different* correction. In tabletop episode 7, the operator handed back control after frame 840 and took over again at 893. Even with 52 policy actions in between, **47 earlier starts** (794–840) reach frame 893. Its own start brings the total to 48. Stopping at hand-back leaves one.
+
+Inside a continuous correction each new human action adds one start and at most one expires. Under this sampler, counts can only stay level or rise. The size of the difference depends on the recordings.
+
+| What changes at horizon 100? | Measured across nine tasks |
+|---|---:|
+| Windows with a policy majority before masking | 256,178 of 506,832 (50.54%) |
+| Policy share of all valid targets before masking | 47.09% |
+| Corrections shorter than 100 actions | 45.61% of human actions → 28.97% of masked targets |
+| Two largest tasks by human action count | 36.42% originally → 46.15% masked → 65.06% strictly human |
+
+Requiring a full human window makes the two ends symmetric but excludes 231,171 human actions. With masking, every human action remains reachable. Splitting equal mass per source action across its appearances restores the original task shares by construction. See [weighting, sampler probabilities and batch reduction](docs/training-exposure.md#allocating-the-same-mass-across-repeated-targets).
+
+## Try it locally
+
+From the [repository](https://github.com/jayjoshix/ChunkBias) root in an activated Python 3.12 virtual environment, install from source.
+
+```sh
+python -m pip install .
+chunkbias --help
+```
+
+Three human actions and a horizon of two give windows `[A,B]`, `[B,C]` and `[C,pad]`. Run this in Python without downloading data.
+
+```python
+from chunkbias.exposure import Trace
+from chunkbias.models import Control
+from chunkbias.rebalance import ExposurePlan
+
+clip = Trace.from_controls(0, [Control.HUMAN] * 3, dataset="demo")
+weights = ExposurePlan([clip], horizon=2).weights()
+print(weights.counts)        # [1 2 2]
+print(weights.mass)          # [0.33333333 0.33333333 0.33333333]
+print(weights.window(0, 2))  # [0.16666667 0.        ]
+```
+
+## Reproduce the study
+
+The first command downloads nine pinned episode summaries (1.10 MB), checks their SHA-256 digests and compares counts with literal windows. No video, model or action vectors are needed. For repeats omit `--download` and choose fresh output paths.
+
+```sh
+python examples/reproduce_exposure.py artifacts/exposure-summaries --download --output artifacts/study.json --manifest artifacts/weights.json.gz
+python examples/reproduce_events.py artifacts/exposure-summaries --output artifacts/events-study
+python examples/exposure_report.py artifacts/study.json artifacts/figures --events artifacts/events-study/events.json
+chunkbias exposure artifacts/exposure-summaries --summaries --compare --horizons 100
+chunkbias events artifacts/exposure-summaries --summaries --horizons 100 --widths 10
+```
+
+Compare `artifacts/figures` with [the published figures and tables](docs). The [event data dictionary](docs/events.md) explains paired counts, contributing runs and cross-intervention targets.
+
+## Inspect a LeRobot dataset
+
+Use an ordered **v2.1 task folder** or **v3.0 root**. The following example downloads a pinned Franka sample with two cameras. Skip the fetch if you already have it. Substitute a local path for `samples/pick` to use your own recordings.
+
+```sh
+python examples/fetch.py pick
+chunkbias inspect samples/pick
+chunkbias validate samples/pick
+chunkbias exposure samples/pick --horizons 8 100 --length-bias
+chunkbias rebalance samples/pick --horizon 100 --objective uniform-source-actions
+chunkbias extract samples/pick --pre 2 --post 3 --output artifacts/pick-context
+```
+
+Extraction writes a manifest and row mappings in a new directory. [Control mappings and interval rules](docs/semantics.md) cover Boolean flags, control strings and inclusive ranges. [Export and training notes](docs/training-semantics.md) cover the optional LeRobot writer and reader. A stock loader does not apply the correction mask automatically.
+
+## Develop and test
+
+```sh
+python -m pip install -e ".[test]"
+ruff check src tests examples benchmarks
+ruff format --check src tests examples benchmarks
+python -m pytest -q
+```
+
+Default tests run offline. The [integration instructions](docs/dataset-investigation.md) cover optional camera, ACT and real-data checks. See also [benchmarks](benchmarks/README.md) and [alignment checks](docs/alignment-verification.md).
+
+## Interpretation and license
+
+Human-only starts are an experimental choice. Other samplers, time offsets and loss reductions change exposure. Counts alone cannot establish gradient magnitude, model influence, independent information, behavioral diversity or policy quality. No policy was trained or evaluated on a robot. See [limitations](docs/limitations.md) and [related research](docs/training-exposure.md#related-work-and-limits).
+
+Original code by Jay Joshi is [MIT licensed](LICENSE). The study adapts BodenAI’s human-intervention annotations under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Data sources and attribution](DATA_SOURCES.md) lists the revision, transformations and separate terms for external material.

@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 766" width="1200" height="766" role="img" aria-labelledby="title">
+<title id="title">Filtering changes the task mix</title>
+<style>text{font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect x="0" y="0" width="1200.000" height="766" fill="#fafaf7"/>
+<rect x="0" y="0" width="1200.000" height="8" fill="#112f3e"/>
+<text x="48" y="52" font-size="17" fill="#456071" font-weight="700" text-anchor="start">CHUNKBIAS    /    HUMAN SUPERVISION</text>
+<text x="1152" y="52" font-size="18" fill="#456071" font-weight="400" text-anchor="end">BodenAI    /    100-action horizon</text>
+<text x="48" y="118" font-size="46" fill="#112f3e" font-weight="700" text-anchor="start">Filtering changes the task mix</text>
+<text x="48" y="160" font-size="23" fill="#112f3e" font-weight="400" text-anchor="start">The first two tasks supply 36.4% of human frames and 65.1% of strict targets.</text>
+<rect x="48" y="700" width="1104.000" height="2" fill="#e2e9ea"/>
+<text x="48" y="738" font-size="18" fill="#456071" font-weight="400" text-anchor="start">BodenAI / RW-RL-HIL-Dataset   ·   9290f5a   ·   CC BY 4.0      /      Simulated forward windows, no model training</text>
+<text x="48" y="219" font-size="21" fill="#112f3e" font-weight="700" text-anchor="start">Task</text>
+<rect x="36" y="238" width="1128.000" height="42" fill="#ebf0ed"/>
+<text x="48" y="266" font-size="20" fill="#112f3e" font-weight="700" text-anchor="start">Clean tabletop</text>
+<rect x="36" y="281" width="1128.000" height="42" fill="#ebf0ed"/>
+<text x="48" y="309" font-size="20" fill="#112f3e" font-weight="700" text-anchor="start">Line trash can</text>
+<text x="48" y="352" font-size="20" fill="#112f3e" font-weight="400" text-anchor="start">Hang clothes</text>
+<text x="48" y="395" font-size="20" fill="#112f3e" font-weight="400" text-anchor="start">Fit spray nozzle</text>
+<text x="48" y="438" font-size="20" fill="#112f3e" font-weight="400" text-anchor="start">Fold clothes</text>
+<text x="48" y="481" font-size="20" fill="#112f3e" font-weight="400" text-anchor="start">Pour water</text>
+<text x="48" y="524" font-size="20" fill="#112f3e" font-weight="400" text-anchor="start">Plug in charger</text>
+<text x="48" y="567" font-size="20" fill="#112f3e" font-weight="400" text-anchor="start">Replace tissues</text>
+<text x="48" y="610" font-size="20" fill="#112f3e" font-weight="400" text-anchor="start">Scoop litter</text>
+<text x="274" y="219" font-size="21" fill="#456071" font-weight="700" text-anchor="start">Original</text>
+<rect x="274" y="251" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="274" y="251" width="50.170" height="16" fill="#456071"/>
+<text x="468" y="266" font-size="19" fill="#456071" font-weight="700" text-anchor="end">19.6%</text>
+<rect x="274" y="294" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="274" y="294" width="43.067" height="16" fill="#456071"/>
+<text x="468" y="309" font-size="19" fill="#456071" font-weight="700" text-anchor="end">16.8%</text>
+<rect x="274" y="337" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="274" y="337" width="42.219" height="16" fill="#456071"/>
+<text x="468" y="352" font-size="19" fill="#456071" font-weight="400" text-anchor="end">16.5%</text>
+<rect x="274" y="380" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="274" y="380" width="28.424" height="16" fill="#456071"/>
+<text x="468" y="395" font-size="19" fill="#456071" font-weight="400" text-anchor="end">11.1%</text>
+<rect x="274" y="423" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="274" y="423" width="27.788" height="16" fill="#456071"/>
+<text x="468" y="438" font-size="19" fill="#456071" font-weight="400" text-anchor="end">10.9%</text>
+<rect x="274" y="466" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="274" y="466" width="21.875" height="16" fill="#456071"/>
+<text x="468" y="481" font-size="19" fill="#456071" font-weight="400" text-anchor="end">8.5%</text>
+<rect x="274" y="509" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="274" y="509" width="16.580" height="16" fill="#456071"/>
+<text x="468" y="524" font-size="19" fill="#456071" font-weight="400" text-anchor="end">6.5%</text>
+<rect x="274" y="552" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="274" y="552" width="14.308" height="16" fill="#456071"/>
+<text x="468" y="567" font-size="19" fill="#456071" font-weight="400" text-anchor="end">5.6%</text>
+<rect x="274" y="595" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="274" y="595" width="11.568" height="16" fill="#456071"/>
+<text x="468" y="610" font-size="19" fill="#456071" font-weight="400" text-anchor="end">4.5%</text>
+<text x="502" y="219" font-size="21" fill="#007c70" font-weight="700" text-anchor="start">Masked</text>
+<rect x="502" y="251" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="502" y="251" width="66.633" height="16" fill="#007c70"/>
+<text x="696" y="266" font-size="19" fill="#007c70" font-weight="700" text-anchor="end">26.0%</text>
+<rect x="502" y="294" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="502" y="294" width="51.509" height="16" fill="#007c70"/>
+<text x="696" y="309" font-size="19" fill="#007c70" font-weight="700" text-anchor="end">20.1%</text>
+<rect x="502" y="337" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="502" y="337" width="32.288" height="16" fill="#007c70"/>
+<text x="696" y="352" font-size="19" fill="#007c70" font-weight="400" text-anchor="end">12.6%</text>
+<rect x="502" y="380" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="502" y="380" width="22.489" height="16" fill="#007c70"/>
+<text x="696" y="395" font-size="19" fill="#007c70" font-weight="400" text-anchor="end">8.8%</text>
+<rect x="502" y="423" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="502" y="423" width="30.390" height="16" fill="#007c70"/>
+<text x="696" y="438" font-size="19" fill="#007c70" font-weight="400" text-anchor="end">11.9%</text>
+<rect x="502" y="466" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="502" y="466" width="19.115" height="16" fill="#007c70"/>
+<text x="696" y="481" font-size="19" fill="#007c70" font-weight="400" text-anchor="end">7.5%</text>
+<rect x="502" y="509" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="502" y="509" width="16.480" height="16" fill="#007c70"/>
+<text x="696" y="524" font-size="19" fill="#007c70" font-weight="400" text-anchor="end">6.4%</text>
+<rect x="502" y="552" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="502" y="552" width="10.178" height="16" fill="#007c70"/>
+<text x="696" y="567" font-size="19" fill="#007c70" font-weight="400" text-anchor="end">4.0%</text>
+<rect x="502" y="595" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="502" y="595" width="6.917" height="16" fill="#007c70"/>
+<text x="696" y="610" font-size="19" fill="#007c70" font-weight="400" text-anchor="end">2.7%</text>
+<text x="730" y="219" font-size="21" fill="#bb461d" font-weight="700" text-anchor="start">Strict</text>
+<rect x="730" y="251" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="730" y="251" width="104.138" height="16" fill="#bb461d"/>
+<text x="924" y="266" font-size="19" fill="#bb461d" font-weight="700" text-anchor="end">40.7%</text>
+<rect x="730" y="294" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="730" y="294" width="62.415" height="16" fill="#bb461d"/>
+<text x="924" y="309" font-size="19" fill="#bb461d" font-weight="700" text-anchor="end">24.4%</text>
+<rect x="730" y="337" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="730" y="337" width="16.138" height="16" fill="#bb461d"/>
+<text x="924" y="352" font-size="19" fill="#bb461d" font-weight="400" text-anchor="end">6.3%</text>
+<rect x="730" y="380" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="730" y="380" width="9.905" height="16" fill="#bb461d"/>
+<text x="924" y="395" font-size="19" fill="#bb461d" font-weight="400" text-anchor="end">3.9%</text>
+<rect x="730" y="423" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="730" y="423" width="31.478" height="16" fill="#bb461d"/>
+<text x="924" y="438" font-size="19" fill="#bb461d" font-weight="400" text-anchor="end">12.3%</text>
+<rect x="730" y="466" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="730" y="466" width="13.638" height="16" fill="#bb461d"/>
+<text x="924" y="481" font-size="19" fill="#bb461d" font-weight="400" text-anchor="end">5.3%</text>
+<rect x="730" y="509" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="730" y="509" width="12.474" height="16" fill="#bb461d"/>
+<text x="924" y="524" font-size="19" fill="#bb461d" font-weight="400" text-anchor="end">4.9%</text>
+<rect x="730" y="552" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="730" y="552" width="2.984" height="16" fill="#bb461d"/>
+<text x="924" y="567" font-size="19" fill="#bb461d" font-weight="400" text-anchor="end">1.2%</text>
+<rect x="730" y="595" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="730" y="595" width="2.829" height="16" fill="#bb461d"/>
+<text x="924" y="610" font-size="19" fill="#bb461d" font-weight="400" text-anchor="end">1.1%</text>
+<text x="958" y="219" font-size="21" fill="#112f3e" font-weight="700" text-anchor="start">Reweighted</text>
+<rect x="958" y="251" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="958" y="251" width="50.170" height="16" fill="#112f3e"/>
+<text x="1152" y="266" font-size="19" fill="#112f3e" font-weight="700" text-anchor="end">19.6%</text>
+<rect x="958" y="294" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="958" y="294" width="43.067" height="16" fill="#112f3e"/>
+<text x="1152" y="309" font-size="19" fill="#112f3e" font-weight="700" text-anchor="end">16.8%</text>
+<rect x="958" y="337" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="958" y="337" width="42.219" height="16" fill="#112f3e"/>
+<text x="1152" y="352" font-size="19" fill="#112f3e" font-weight="400" text-anchor="end">16.5%</text>
+<rect x="958" y="380" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="958" y="380" width="28.424" height="16" fill="#112f3e"/>
+<text x="1152" y="395" font-size="19" fill="#112f3e" font-weight="400" text-anchor="end">11.1%</text>
+<rect x="958" y="423" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="958" y="423" width="27.788" height="16" fill="#112f3e"/>
+<text x="1152" y="438" font-size="19" fill="#112f3e" font-weight="400" text-anchor="end">10.9%</text>
+<rect x="958" y="466" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="958" y="466" width="21.875" height="16" fill="#112f3e"/>
+<text x="1152" y="481" font-size="19" fill="#112f3e" font-weight="400" text-anchor="end">8.5%</text>
+<rect x="958" y="509" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="958" y="509" width="16.580" height="16" fill="#112f3e"/>
+<text x="1152" y="524" font-size="19" fill="#112f3e" font-weight="400" text-anchor="end">6.5%</text>
+<rect x="958" y="552" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="958" y="552" width="14.308" height="16" fill="#112f3e"/>
+<text x="1152" y="567" font-size="19" fill="#112f3e" font-weight="400" text-anchor="end">5.6%</text>
+<rect x="958" y="595" width="128.000" height="16" fill="#e2e9ea"/>
+<rect x="958" y="595" width="11.568" height="16" fill="#112f3e"/>
+<text x="1152" y="610" font-size="19" fill="#112f3e" font-weight="400" text-anchor="end">4.5%</text>
+<text x="48" y="657" font-size="19" fill="#456071" font-weight="400" text-anchor="start">Bars span 0–50%. Columns sum to 100% before rounding. Masking keeps each human target.</text>
+<text x="48" y="684" font-size="19" fill="#456071" font-weight="400" text-anchor="start">Strict requires a full human chunk. Reweighting splits each action’s original mass across its masked occurrences.</text>
+</svg>

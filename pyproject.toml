@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chunkbias"
+version = "0.1.0"
+authors = [{name = "Jay Joshi"}]
+license = "MIT"
+license-files = ["LICENSE", "DATA_SOURCES.md"]
+description = "Measure action target exposure, validate interventions and extract LeRobot context windows"
+requires-python = ">=3.12"
+readme = "README.md"
+dependencies = ["pyarrow==26.0.1", "numpy==2.2.6"]
+
+[project.optional-dependencies]
+test = ["pytest==9.0.2", "hypothesis==6.177.1", "ruff==0.17.8", "psutil==7.2.2"]
+export = ["lerobot[dataset]==0.7.1", "av==15.1.0", "torch==2.11.0", "torchvision==0.26.0", "datasets==5.2.0", "pandas==2.2.3", "pillow==11.2.1"]
+
+[project.urls]
+Repository = "https://github.com/jayjoshix/ChunkBias"
+
+[project.scripts]
+chunkbias = "chunkbias.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["chunkbias*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["real: local pinned Hub samples (opt-in)", "export: requires the LeRobot extra"]
+addopts = "-m 'not real'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4","E7","E9","F","I","B","UP"]

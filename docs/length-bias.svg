@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 766" width="1200" height="766" role="img" aria-labelledby="title">
+<title id="title">Longer corrections get more repeats</title>
+<style>text{font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect x="0" y="0" width="1200.000" height="766" fill="#fafaf7"/>
+<rect x="0" y="0" width="1200.000" height="8" fill="#112f3e"/>
+<text x="48" y="52" font-size="17" fill="#456071" font-weight="700" text-anchor="start">CHUNKBIAS    /    HUMAN SUPERVISION</text>
+<text x="1152" y="52" font-size="18" fill="#456071" font-weight="400" text-anchor="end">BodenAI    /    Masked human targets</text>
+<text x="48" y="118" font-size="46" fill="#112f3e" font-weight="700" text-anchor="start">Longer corrections get more repeats</text>
+<text x="48" y="160" font-size="23" fill="#112f3e" font-weight="400" text-anchor="start">At 100 actions, mean reuse is 33.2 for short runs and 68.2 for long runs (2.06×).</text>
+<rect x="48" y="700" width="1104.000" height="2" fill="#e2e9ea"/>
+<text x="48" y="738" font-size="18" fill="#456071" font-weight="400" text-anchor="start">BodenAI / RW-RL-HIL-Dataset   ·   9290f5a   ·   CC BY 4.0      /      Simulated forward windows, no model training</text>
+<text x="48" y="223" font-size="24" fill="#112f3e" font-weight="700" text-anchor="start">Short runs</text>
+<text x="48" y="254" font-size="18" fill="#456071" font-weight="400" text-anchor="start">Share of human supervision</text>
+<text x="420" y="221" font-size="20" fill="#456071" font-weight="700" text-anchor="start">Frames</text>
+<text x="420" y="254" font-size="30" fill="#456071" font-weight="700" text-anchor="start">45.61%</text>
+<text x="670" y="221" font-size="20" fill="#bb461d" font-weight="700" text-anchor="start">Masked</text>
+<text x="670" y="254" font-size="30" fill="#bb461d" font-weight="700" text-anchor="start">28.97%</text>
+<text x="920" y="221" font-size="20" fill="#007c70" font-weight="700" text-anchor="start">Reweighted</text>
+<text x="920" y="254" font-size="30" fill="#007c70" font-weight="700" text-anchor="start">45.61%</text>
+<rect x="48" y="281" width="1104.000" height="2" fill="#e2e9ea"/>
+<text x="48" y="326" font-size="20" fill="#112f3e" font-weight="700" text-anchor="start">Horizon</text>
+<text x="210" y="326" font-size="20" fill="#456071" font-weight="700" text-anchor="start">Original frame share</text>
+<text x="700" y="326" font-size="20" fill="#bb461d" font-weight="700" text-anchor="start">Masked target share</text>
+<text x="48" y="372" font-size="20" fill="#112f3e" font-weight="400" text-anchor="start">1 action</text>
+<rect x="210" y="357" width="338.000" height="16" fill="#e2e9ea"/>
+<rect x="210" y="357" width="0.000" height="16" fill="#456071"/>
+<text x="642" y="372" font-size="19" fill="#456071" font-weight="700" text-anchor="end">0.00%</text>
+<rect x="700" y="357" width="338.000" height="16" fill="#e2e9ea"/>
+<rect x="700" y="357" width="0.000" height="16" fill="#bb461d"/>
+<text x="1132" y="372" font-size="19" fill="#bb461d" font-weight="700" text-anchor="end">0.00%</text>
+<text x="48" y="413" font-size="20" fill="#112f3e" font-weight="400" text-anchor="start">8 actions</text>
+<rect x="210" y="398" width="338.000" height="16" fill="#e2e9ea"/>
+<rect x="210" y="398" width="0.200" height="16" fill="#456071"/>
+<text x="642" y="413" font-size="19" fill="#456071" font-weight="700" text-anchor="end">0.06%</text>
+<rect x="700" y="398" width="338.000" height="16" fill="#e2e9ea"/>
+<rect x="700" y="398" width="0.097" height="16" fill="#bb461d"/>
+<text x="1132" y="413" font-size="19" fill="#bb461d" font-weight="700" text-anchor="end">0.03%</text>
+<text x="48" y="454" font-size="20" fill="#112f3e" font-weight="400" text-anchor="start">16 actions</text>
+<rect x="210" y="439" width="338.000" height="16" fill="#e2e9ea"/>
+<rect x="210" y="439" width="1.975" height="16" fill="#456071"/>
+<text x="642" y="454" font-size="19" fill="#456071" font-weight="700" text-anchor="end">0.58%</text>
+<rect x="700" y="439" width="338.000" height="16" fill="#e2e9ea"/>
+<rect x="700" y="439" width="0.805" height="16" fill="#bb461d"/>
+<text x="1132" y="454" font-size="19" fill="#bb461d" font-weight="700" text-anchor="end">0.24%</text>
+<text x="48" y="495" font-size="20" fill="#112f3e" font-weight="400" text-anchor="start">32 actions</text>
+<rect x="210" y="480" width="338.000" height="16" fill="#e2e9ea"/>
+<rect x="210" y="480" width="16.440" height="16" fill="#456071"/>
+<text x="642" y="495" font-size="19" fill="#456071" font-weight="700" text-anchor="end">4.86%</text>
+<rect x="700" y="480" width="338.000" height="16" fill="#e2e9ea"/>
+<rect x="700" y="480" width="7.506" height="16" fill="#bb461d"/>
+<text x="1132" y="495" font-size="19" fill="#bb461d" font-weight="700" text-anchor="end">2.22%</text>
+<text x="48" y="536" font-size="20" fill="#112f3e" font-weight="400" text-anchor="start">64 actions</text>
+<rect x="210" y="521" width="338.000" height="16" fill="#e2e9ea"/>
+<rect x="210" y="521" width="74.668" height="16" fill="#456071"/>
+<text x="642" y="536" font-size="19" fill="#456071" font-weight="700" text-anchor="end">22.09%</text>
+<rect x="700" y="521" width="338.000" height="16" fill="#e2e9ea"/>
+<rect x="700" y="521" width="39.814" height="16" fill="#bb461d"/>
+<text x="1132" y="536" font-size="19" fill="#bb461d" font-weight="700" text-anchor="end">11.78%</text>
+<rect x="38" y="549" width="1124.000" height="40" fill="#ebf0ed"/>
+<text x="48" y="577" font-size="20" fill="#112f3e" font-weight="700" text-anchor="start">100 actions</text>
+<rect x="210" y="562" width="338.000" height="16" fill="#e2e9ea"/>
+<rect x="210" y="562" width="154.165" height="16" fill="#456071"/>
+<text x="642" y="577" font-size="19" fill="#456071" font-weight="700" text-anchor="end">45.61%</text>
+<rect x="700" y="562" width="338.000" height="16" fill="#e2e9ea"/>
+<rect x="700" y="562" width="97.928" height="16" fill="#bb461d"/>
+<text x="1132" y="577" font-size="19" fill="#bb461d" font-weight="700" text-anchor="end">28.97%</text>
+<text x="48" y="618" font-size="20" fill="#112f3e" font-weight="400" text-anchor="start">128 actions</text>
+<rect x="210" y="603" width="338.000" height="16" fill="#e2e9ea"/>
+<rect x="210" y="603" width="206.967" height="16" fill="#456071"/>
+<text x="642" y="618" font-size="19" fill="#456071" font-weight="700" text-anchor="end">61.23%</text>
+<rect x="700" y="603" width="338.000" height="16" fill="#e2e9ea"/>
+<rect x="700" y="603" width="147.920" height="16" fill="#bb461d"/>
+<text x="1132" y="618" font-size="19" fill="#bb461d" font-weight="700" text-anchor="end">43.76%</text>
+<text x="48" y="673" font-size="19" fill="#456071" font-weight="400" text-anchor="start">Short runs have fewer frames than the selected horizon. Each target belongs to its own run. Bars span 0–100%.</text>
+</svg>

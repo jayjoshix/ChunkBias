@@ -1,0 +1,305 @@
+<style>
+#events{--cross:#72489c;--shade:#edf2f0;margin-top:20px;border-top:5px solid var(--ink)}
+#events .cross{color:var(--cross)}
+#events h2{max-width:940px;line-height:1.1;font-size:clamp(31px,4.3vw,49px);letter-spacing:-.04em}
+#events h3{font-size:clamp(21px,2.4vw,28px);letter-spacing:-.03em;margin:0 0 8px;line-height:1.2}
+#events p{max-width:79ch}
+#events .tools{display:flex;gap:12px 22px;flex-wrap:wrap;align-items:end;margin:18px 0}
+#events label{font-size:14px;color:var(--muted);display:block}
+#events select,#events input[type=number]{display:block;margin-top:4px;font-size:16px;max-width:100%;padding:7px;border:1px solid #9aafb3;background:white;border-radius:4px;color:var(--ink)}
+#events :focus-visible{outline:3px solid var(--cross);outline-offset:3px}
+#events section{padding:30px 0}
+#events .bars{display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,1fr);gap:50px;align-items:center;margin:20px 0}
+#events .pair{display:grid;grid-template-columns:76px 1fr 78px;gap:9px;align-items:center;margin:14px 0}
+#events .pair strong{text-align:right;font-size:22px}
+#events .pair i{display:block;height:26px;background:var(--h)}
+#events .pair:first-child i{background:var(--muted)}
+#events .pair em{display:block;background:var(--track)}
+#events .big{font-size:clamp(42px,5vw,60px);font-weight:700;letter-spacing:-.055em;line-height:1.1;color:var(--h)}
+#events .read{background:var(--shade);padding:10px 14px;border-left:3px solid var(--h);font-size:15px;margin:10px 0}
+#events input[type=range]{width:100%;accent-color:var(--h);cursor:pointer;display:block;min-height:26px;margin:5px 0}
+#events .sweep{margin-left:45px;margin-right:25px}
+#events .columns{display:grid;grid-template-columns:1fr 1fr;gap:5%}
+#events .columns>div{min-width:0}
+#events .rank{display:grid;grid-template-columns:125px 1fr 74px;gap:12px;align-items:center;line-height:1.25;padding:6px 0;border-bottom:1px solid var(--border);font-size:14px}
+#events .rank .rule{height:10px;background:var(--track)}
+#events .rank i{display:block;height:100%;background:var(--h)}
+#events .rank b{text-align:right}
+#events .rank small{display:block;font-size:12px}
+#events .chips{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:8px 0 12px}
+#events .chips b::before{content:"";display:inline-block;background:currentColor;width:15px;height:9px;margin-right:6px}
+#events #gridK{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0 18px}
+#events #gridK button{font-size:14px;padding:6px 0;border:0;border-bottom:3px solid transparent}
+#events #gridK [aria-current=true]{border-color:var(--h);background:var(--shade)}
+#events .casebar{display:flex;gap:14px;flex-wrap:wrap;align-items:end}
+#events #tap{cursor:crosshair}
+#events .frame{width:95px}
+#events .switch{flex:1;min-width:175px}
+#events summary{cursor:pointer;color:var(--h)}
+#events .guide{border-top:1px solid var(--border);padding:12px 0}
+@media(max-width:810px){
+ #events .bars,#events .columns{grid-template-columns:1fr;gap:20px}
+ #events .rank{grid-template-columns:106px 1fr 55px;gap:8px}
+ #events .tools{gap:10px}
+ #events .tools label{flex:auto;min-width:0}
+ #events select{width:100%}
+ #events .pair{grid-template-columns:66px 1fr 60px}
+ #events .pair strong{font-size:17px}
+ #events #gridK button{font-size:12px}
+}
+</style>
+<article id="events" class="research">
+<section>
+<div class="key">WITHIN A HUMAN CORRECTION &nbsp; / &nbsp; 01</div>
+<h2>Which part of a human correction actually gets represented in training?</h2>
+<p>Compare the beginning and end of the same corrections. Each bar counts how often one recorded action appears as a target. Try stopping at the first hand-back, then look at which targets disappear.</p>
+<div class="tools">
+<label>Horizon<select id="eventK"></select></label>
+<label>Actions per end<select id="edgeWidth"></select></label>
+<label>Human targets<select id="eventMode"><option value="masked">Mask policy</option><option value="stop">Stop at hand-back</option><option value="strict">Strict windows</option></select></label>
+<label>Target weight<select id="eventWeight"><option value="ordinary">Equal per occurrence</option><option value="uniform-source-actions">Equal per action</option><option value="preserve-task-distribution">Preserve task mix</option><option value="uniform-interventions">Equal per intervention</option><option value="uniform-tasks">Equal per task</option></select></label>
+</div>
+<div class="bars" aria-live="polite"><div id="pairBars"></div><div id="edgeResult"></div></div>
+<p id="eventSupport"></p>
+<div id="eventMass" class="read"></div>
+<small>All views below use these settings. The comparison width applies to paired groups only. Counts include zeros when a filter drops an action.</small>
+</section>
+<section id="eventCurves">
+<div class="key">02 &nbsp; / &nbsp; EVENT TIME</div>
+<h3>Follow the exposure through a correction</h3>
+<div class="tools">
+<label>Align at<select id="align"><option value="takeover">Takeover</option><option value="handback">Observed hand-back</option><option value="end">All run endings</option><option value="episode_end">Episode end only</option><option value="position">Relative position</option></select></label>
+<label>Population<select id="cohort"><option value="available">Available at each point</option><option value="fixed">Fixed cohort</option><option value="short">Shorter than K</option><option value="long">At least K</option></select></label>
+<label>Average over<select id="average"><option value="0">Source actions</option><option value="1">Interventions</option></select></label>
+</div>
+<p id="cohortNote"></p>
+<div class="chips"><b class="h">Raw exposure</b><b class="cross" id="weightLegend"></b><span>1 = average mass per original action</span></div>
+<div id="eventPlot"></div>
+<div class="sweep"><input id="probe" type="range" aria-label="Inspect event distance or position bin" value="0" min="0" max="100"></div>
+<div id="eventReadout" aria-live="polite" class="read"></div>
+<small>Each line divides mean target mass by 1/N, where N counts all original human actions. The lower strip shows the number of contributing runs. Drag or use arrow keys to read an exact count. Blank points have no observations.</small>
+</section>
+<section id="case">
+<div class="key">03 &nbsp; / &nbsp; CLEAN TABLETOP &nbsp; · &nbsp; EPISODE 7</div>
+<h3>Which starts can reach frame 893?</h3>
+<p>Frame 840 ends the first correction. Policy controls frames 841–892. A person takes over again at 893. Select any frame on the original timeline to trace its possible starts.</p>
+<div class="casebar">
+<label>Horizon<select id="caseK"></select></label>
+<label>Filter<select id="caseMode"></select></label>
+<label>Target frame<input id="target" type="number" min="0" class="frame" value="893"></label>
+<button id="resetCase">Show 893 at K=100</button>
+</div>
+<div class="chips"><b class="h">Human</b><b class="p">Policy · masked</b><b class="cross">Earlier origin</b><b>Chosen frame</b></div>
+<div id="tap"></div>
+<input id="scrub" type="range" min="0" aria-label="Inspect original source frame">
+<p id="caseResult" class="read" aria-live="polite"></p>
+<div class="casebar"><label class="switch">Inspect a contributing window<select id="windowStart"></select></label><span id="caseExtent"></span></div>
+<div id="fan"></div>
+<div id="caseNote"></div>
+<small id="caseRanges"></small>
+</section>
+<section id="robustness">
+<div class="key">04 &nbsp; / &nbsp; SENSITIVITY</div>
+<h3>Does the difference survive a change of task or horizon?</h3>
+<div class="tools"><label>Compare<select id="rankMetric"><option value="ratio">Raw appearances</option><option value="mass">Selected mass</option></select></label><label>Filter<select id="rankMode"></select></label><label>Actions per end<select id="rankWidth"></select></label></div>
+<p id="rankNote"></p>
+<nav id="gridK" aria-label="Horizon and paired exposure ratio"></nav>
+<div class="columns"><div><h3>By task</h3><div id="byTask"></div></div><div><h3>By run length</h3><div id="byLength"></div><div id="sensitivity" class="read"></div></div></div>
+<p id="crossSummary" class="guide"></p>
+<small>Every ratio divides last by first. A dash indicates an empty group or zero first mass. Overlapping windows are dependent. These counts describe a sampling rule on one dataset. No robot was trained.</small>
+<p><a href="#events">↑ Change weighting or horizon</a></p>
+</section>
+</article>
+<script>
+const eventStudy=/*EVENTS*/;
+(function(){
+const {data,tasks,case:episode,widths}=eventStudy;
+const $=id=>document.getElementById(id), val=id=>$(id).value, caption=id=>$(id).selectedOptions[0].text,
+  num=n=>n.toLocaleString('en-US'), decimal=v=>v==null?'—':v.toFixed(2), ratio=v=>v==null?'—':decimal(v)+'×',
+  percent=v=>v==null?'—':decimal(v*100)+'%', put=(id,s)=>$(id).innerHTML=s;
+const horizons=[...new Set(Object.keys(data).map(key=>+key.split('/')[0]))];
+const choices=(id,items,initial)=>{for(const v of items)$(id).add(new Option(v,v));$(id).value=initial};
+choices('eventK',horizons,100);choices('edgeWidth',widths,10);
+for(const [a,b] of [['caseK','eventK'],['caseMode','eventMode'],['rankMode','eventMode'],['rankWidth','edgeWidth']]){
+ put(a,$(b).innerHTML);$(a).onchange=()=>{$(b).value=val(a);$(b).onchange()}
+}
+let current,weight,mode,width,totals;
+const projected=(p,obj)=>obj==='ordinary'?[p.first/totals.occurrences,p.last/totals.occurrences,p.ratio]:p[obj];
+function paired(){
+ const p=current.pairs[width].all,n=p.runs*width,peak=Math.max(p.first,p.last),[a,b,m]=projected(p,weight);
+ put('pairBars',['First','Last'].map((side,i)=>{
+  const v=i?p.last:p.first;
+  return `<div class="pair"><span>${side} ${width}</span><em><i style="width:${100*v/peak}%"></i></em><strong>${decimal(v/n)}</strong></div>`
+ }).join('')+`<small>Mean appearances per source action · ${num(p.first)} vs ${num(p.last)} total targets</small>`);
+ put('edgeResult',`<div class="big">${ratio(p.ratio)}</div>last / first · raw appearances`);
+ put('eventSupport',`<strong>${num(p.runs)} matched corrections</strong> of at least ${width*2} frames · ${num(n)} actions per side. The filter reaches ${num(p.first_supported)} first and ${num(p.last_supported)} last actions.`);
+ put('eventMass',`<strong>${caption('eventWeight')} · ${ratio(m)} last / first by mass</strong><br>First group ${percent(a)} of all assigned mass · last group ${percent(b)}. Across all lengths, ${num(totals.missing_actions)} of ${num(totals.actions)} actions have no support.${weight==='ordinary'?'':(' Unreachable objective mass before redistribution '+percent(totals.unreachable_mass)+'.')}`)
+}
+const text=(x,y,s,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}">${s}</text>`;
+const path=(d,color='var(--border)',w=1,dash='')=>`<path d="${d}" stroke="${color}" fill="none" stroke-width="${w}" stroke-dasharray="${dash}"/>`;
+const rect=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+const svg=(W,H,body,title)=>`<svg role="img" aria-label="${title}" viewBox="0 0 ${W} ${H}">${body}</svg>`;
+function drawCurve(){
+ const name=val('align'),pos=name==='position',sel=$('cohort'),avg=+val('average');
+ for(const option of [...sel.options].slice(2))option.disabled=!pos;
+ if(!pos && sel.selectedIndex>1)sel.value='available';
+ const group=sel.value,g=current.curves[name+'/'+group],rows=g.raw,N=rows.length;
+ const cmp=weight==='ordinary'?'uniform-source-actions':weight;
+ $('weightLegend').textContent=(weight==='ordinary'?'Equal per action':caption('eventWeight'))+' · dashed';
+ $('probe').max=N-1;
+ const at=+$('probe').value;
+ const raw=rows.map(([n,a,c],i)=>n?((pos&&avg)?g.runs[i]:c/a)*totals.actions/totals.occurrences:null);
+ const after=g[cmp].map(v=>pos?v[avg]:v);
+ const W=$('eventPlot').clientWidth||600,dx=(W-70)/(N-1),x=i=>45+dx*i;
+ const top=Math.max(1,Math.ceil(Math.max(...raw,...after)*4)/4), y=v=>205-180*v/top;
+ const max=Math.max(1,...rows.map(r=>r[0]));
+ let s='';
+ for(const v of [...new Set([0,top/2,1,top])].sort((a,b)=>a-b)){
+  if(v!==1 && Math.abs(y(v)-y(1))<17)continue;
+  s+=path(`M45 ${y(v)}H${W-25}`,v===1?'#91a5aa':'var(--border)')+text(37,y(v)+4,+v.toFixed(2),'end')
+ }
+ function line(values,col,dash){
+  let d='';
+  values.forEach((v,i)=>{if(v!=null)d+=`${i===0||values[i-1]==null?'M':'L'}${x(i)} ${y(v)} `});
+  return d?path(d,col,3,dash):''
+ }
+ s+=line(raw,'var(--h)','')+line(after,'var(--cross)','7 5');
+ const ticks=pos?[0,9,19]:W<500?[0,25,50,75,100]:[0,10,20,30,40,50,60,70,80,90,100];
+ const label=i=>pos?(i*5)+'–'+((i+1)*5)+'%':i;
+ for(const i of ticks)s+=text(x(i),226,label(i),i===N-1?'end':i===0?'start':'middle');
+ s+=text(35,265,'Runs','end');
+ rows.forEach(([n],i)=>{const h=34*n/max;s+=rect(x(i)-dx*.39,280-h,.78*dx,h,i===at?'var(--ink)':'#87b3ae')});
+ s+=path(`M${x(at)} 14V283`,'var(--ink)',1.3,'3 3');
+ if(raw[at]!=null) s+=`<circle cx="${x(at)}" cy="${y(raw[at])}" r="5" fill="var(--h)"/>`;
+ put('eventPlot',svg(W,289,s,'Mean exposure relative to equal action mass, with counts of contributing runs'));
+ const [n,a,c,earlier]=rows[at],mean=pos&&avg?g.runs[at]:n?c/a:null;
+ const desc={takeover:'Offset 0 is the first human action.',end:'Count backwards from the last human action, including censored endings.',handback:'Count backwards from a last human action followed by policy control.',episode_end:'Count backwards from episode termination. A return to policy is unobserved.',position:'Twenty equal bins from first to last. Singletons have no relative position.'};
+ put('cohortNote',desc[name]+' '+(group==='fixed'?'Same runs at every point · minimum length '+(pos?20:101)+'.':group==='available'?'The contributing runs may change at each point.':(group==='short'?'Length < ':'Length ≥ ')+k+' frames.')+(pos?'':' Each run contributes one action per offset.'));
+ put('eventReadout',`<strong>${pos?'Position':'Offset'} ${label(at)} · ${num(n)} runs · ${num(a)} actions</strong><br>${decimal(mean)} mean appearances · ${num(earlier)} of ${num(c)} targets from earlier runs. Relative exposure ${decimal(raw[at])} → ${decimal(after[at])}.`);
+ $('eventPlot').onclick=e=>{$('probe').value=Math.round((e.clientX-$('eventPlot').getBoundingClientRect().left-45)/dx);drawCurve()}
+}
+const length=episode.length,intervals=episode.human_half_open;
+const owner=t=>intervals.findIndex(([a,b])=>a<=t&&t<b);
+const regions=[];
+let cursor=0;
+for(const [a,b] of intervals){
+ if(cursor<a)regions.push([cursor,a,false]);
+ regions.push([a,b,true]);cursor=b
+}
+if(cursor<length)regions.push([cursor,length,false]);
+$('target').max=$('scrub').max=length-1;
+$('scrub').value=$('target').value;
+put('caseRanges','Original control intervals, inclusive · '+regions.map(([a,b,h])=>a+'–'+(b-1)+(h?' human':' policy')).join(' · ')+'. The recording ends under human control.');
+function contributors(t,K,filter){
+ const r=owner(t),list=[];
+ if(r<0)return list;
+ for(let s=Math.max(0,t-K+1);s<=t;s++){
+  const origin=owner(s);
+  if(origin<0 || (filter!=='masked' && origin!==r))continue;
+  if(filter==='strict' && s+K>intervals[origin][1])continue;
+  list.push(s)
+ }
+ return list
+}
+function ranges(starts){
+ const labels=[];
+ for(let i=0;i<starts.length;i++){
+  const first=starts[i];while(i+1<starts.length&&starts[i+1]===starts[i]+1)i++;
+  labels.push(first===starts[i]?first:first+'–'+starts[i])
+ }
+ return labels.join(', ')
+}
+function showEpisode(keep=false){
+ const t=+$('scrub').value,W=$('tap').clientWidth||600,unit=(W-16)/length;
+ $('target').value=t;
+ const id=owner(t),list=contributors(t,k,mode),prior=list.filter(s=>owner(s)!==id);
+ const x=i=>8+unit*i;
+ let s='';
+ for(const [a,b,h] of regions)s+=rect(x(a),27,(b-a)*unit,26,h?'var(--h)':'var(--p)');
+ s+=path(`M${x(t+.5)} 18V60`,'var(--ink)',3)+text(x(t+.5),14,t,t<160?'start':t>length-160?'end':'middle');
+ const ticks=W>750?[0,...regions.slice(1).map(r=>r[0]),length-1]:[0,645,893,length-1];
+ for(const i of ticks)s+=text(x(i),75,i,!i?'start':i===length-1?'end':'middle');
+ put('tap',svg(W,82,s,'Episode control intervals and selected frame '+t));
+ $('tap').onclick=e=>{$('scrub').value=Math.floor((e.clientX-$('tap').getBoundingClientRect().left-8)/unit);showEpisode()};
+ const old=+val('windowStart');
+ if(!keep){
+  put('windowStart',list.map(i=>`<option value="${i}">Start ${i} · ${owner(i)===id?'same':'earlier'} run</option>`).join('')||'<option>No contributors</option>');
+  if(list.includes(old))$('windowStart').value=old
+ }
+ $('windowStart').disabled=!list.length;
+ put('caseResult',`<strong>Frame ${t} · ${id<0?'policy':'human'} · ${list.length} contributing windows</strong><br><span class="cross">${prior.length} earlier</span> + <span class="h">${list.length-prior.length} same run</span>. ${list.length?'Eligible starts '+ranges(list)+'.':id<0?'A policy target receives zero human supervision.':'No complete uninterrupted window reaches this target.'}`);
+ if(!list.length){put('fan','');put('caseNote','');put('caseExtent','');return}
+ const chosen=+val('windowStart'),lo=list[0],hi=Math.min(length,list.at(-1)+k),dx=(W-32)/(hi-lo);
+ const px=i=>16+(i-lo)*dx,step=Math.min(14,188/list.length),H=100+step*list.length;
+ const band=(start,y,h,focus)=>{
+  let out='';
+  const end=Math.min(start+k,length),stop=intervals[owner(start)][1];
+  for(const [a,b,human] of regions){
+   const l=Math.max(a,start),u=Math.min(b,end);
+   if(l>=u)continue;
+   const color=!human?'url(#maskedSlots)':mode==='stop'&&l>=stop?'#d0dadc':owner(start)!==id&&l<stop?'var(--cross)':'var(--h)';
+   out+=rect(px(l),y,(u-l)*dx,h,color)
+  }
+  if(focus)out+=`<rect x="${px(start)}" y="${y}" width="${(end-start)*dx}" height="${h}" stroke="var(--ink)" stroke-width="1.6" fill="none"/>`;
+  return out
+ };
+ let fan='<defs><pattern id="maskedSlots" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#f6e0d5"/><path d="M0 5L5 0" stroke="#bb461d"/></pattern></defs>';
+ fan+=band(chosen,26,22,true);
+ list.forEach((start,i)=>{fan+=band(start,61+step*i,Math.max(1,step*.78),start===chosen)});
+ fan+=path(`M${px(t+.5)} 19V${H-29}`,'var(--ink)',2.5)+text(px(t+.5),14,t,t-lo<(hi-lo)*.13?'start':hi-t<(hi-lo)*.13?'end':'middle');
+ fan+=lo+1===hi?text(W/2,H-6,'Source frame '+lo):text(16,H-6,lo,'start')+text(W/2,H-6,'Source frame')+text(W-16,H-6,hi-1,'end');
+ put('fan',svg(W,H,fan,'Selected window above one row per contributing start, in frame order'));
+ const end=Math.min(chosen+k,length);
+ let human=0,policy=0,excluded=0;
+ for(let i=chosen;i<end;i++){
+  if(owner(i)===-1)policy++;
+  else if(mode==='stop' && owner(i)!==owner(chosen))excluded++;
+  else human++
+ }
+ put('caseExtent',`<strong>${chosen}–${end-1}</strong> · target offset ${t-chosen}`);
+ put('caseNote',`<p>Top row · ${human} active human, ${policy} masked policy (hatched), ${excluded} later human excluded (gray), ${chosen+k-end} padding omitted. Below it, one row per contributing start, earliest first. The vertical rule marks the target.</p>`);
+}
+function escapeText(value){
+ const el=document.createElement('span');
+ el.textContent=value;
+ return el.innerHTML
+}
+function ranks(){
+ const metric=val('rankMetric')==='mass'?weight:'ordinary';
+ const read=p=>projected(p,metric)[2];
+ const pair=current.pairs[width];
+ const order=[...tasks].sort((a,b)=>read(pair[b])-read(pair[a]));
+ const lengths=Object.keys(pair).filter(v=>/^\d/.test(v));
+ const limit=Math.max(1,...[...tasks,...lengths].map(key=>read(pair[key])));
+ function rank(label){
+  const p=pair[label],v=read(p);
+  return `<div class="rank"><span>${escapeText(label)}<small>${num(p.runs)} runs</small></span><div class="rule"><i style="width:${v==null?0:100*v/limit}%"></i></div><b>${ratio(v)}</b></div>`
+ }
+ put('byTask',order.map(rank).join(''));put('byLength',lengths.map(rank).join(''));
+ put('rankNote',`${caption('eventMode')} · K=${k} · ${caption('rankMetric')}${val('rankMetric')==='mass'?' ('+caption('eventWeight')+')':''}. Both charts use 0–${ratio(limit)}. Select a horizon to update the article.`);
+ put('gridK',horizons.map(h=>`<button aria-current="${h===k}" data-k="${h}">K=${h}<br><b>${ratio(read(data[h+'/'+mode].pairs[width].all))}</b></button>`).join(''));
+ $('gridK').querySelectorAll('button').forEach(b=>b.onclick=()=>{const next=b.dataset.k;$('eventK').value=next;$('eventK').onchange();$('gridK').querySelector('[data-k="'+next+'"]').focus({preventScroll:true})});
+ const d=pair.policy_bounded;
+ put('sensitivity',`Restricting to ${num(d.runs)} runs with observed policy on both sides gives <strong>${ratio(read(d))}</strong>. A nearby earlier start reaches the onset under masking in ${num(pair.nearby.runs)} matched runs. Their ratio is ${ratio(read(pair.nearby))}, compared with ${ratio(read(pair.no_nearby))} elsewhere.`);
+ const c=totals;
+ put('crossSummary',`<strong>How common are earlier contexts?</strong> They reach ${num(c.affected_runs)}/${num(c.runs)} runs, ${num(c.affected_actions)}/${num(c.actions)} distinct actions and ${num(c.earlier)}/${num(c.occurrences)} occurrences (${percent(c.earlier/c.occurrences)}). The average within-run share is ${percent(c.mean_run_share)} across supported runs. Earlier contexts supply ${percent(c.weighted_share)} of selected mass. At onset alone they supply ${num(c.onset_earlier)}/${num(c.onset_occurrences)} occurrences (${percent(c.onset_earlier/c.onset_occurrences)}) and ${percent(c.weighted_onset_share)} of selected onset mass.`)
+}
+window.renderEvents=()=>{
+ mode=val('eventMode');weight=val('eventWeight');width=+val('edgeWidth');
+ current=data[k+'/'+mode];totals=current.cross[weight];
+ $('caseMode').value=$('rankMode').value=mode;
+ $('caseK').value=$('eventK').value=k;$('rankWidth').value=width;
+ paired();drawCurve();showEpisode();ranks()
+};
+$('eventK').onchange=()=>{k=+val('eventK');render()};
+for(const id of ['edgeWidth','eventMode','eventWeight'])$(id).onchange=window.renderEvents;
+for(const id of ['align','cohort','average'])$(id).onchange=drawCurve;
+$('probe').oninput=drawCurve;
+$('target').onchange=()=>{$('scrub').value=Math.round(+val('target'));showEpisode()};
+$('scrub').oninput=()=>showEpisode();
+$('windowStart').onchange=()=>showEpisode(true);
+$('resetCase').onclick=()=>{k=100;$('eventMode').value='masked';$('scrub').value=893;$('windowStart').selectedIndex=-1;render()};
+$('rankMetric').onchange=ranks;
+window.addEventListener('resize',()=>{drawCurve();showEpisode(true)})
+})();
+</script>

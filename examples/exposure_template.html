@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="ChunkBias measures how overlapping action windows change human target exposure in nine BodenAI robot tasks.">
+<title>Who taught the robot? · ChunkBias</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112f3e;--muted:#456071;--h:#007c70;--p:#bb461d;--border:#d4dfe1;--track:#e2e9ea}
+body{margin:auto;padding:32px 5%;max-width:1300px;background:#fafaf7;color:var(--ink);font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,section,footer{border-top:1px solid var(--border);padding:20px 0}
+header{border-top:5px solid var(--ink)}
+h1{font-size:clamp(34px,5vw,60px);letter-spacing:-.04em;line-height:1.05;margin:20px 0 14px}
+h2{font-size:21px;letter-spacing:-.02em;margin:0 0 4px}
+p{margin:5px 0 14px;color:var(--muted)}
+small,footer{font-size:14px;color:var(--muted)}
+a,.h{color:var(--h)}.p{color:var(--p)}
+select,button{font:inherit;color:var(--ink);padding:7px 10px;border:1px solid var(--border);background:white;border-radius:5px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:white}button:hover,select:hover{border-color:var(--h)}
+nav,.controls,.line,.metrics{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.controls{justify-content:space-between;margin-top:20px}
+.metrics{align-items:baseline;justify-content:space-between}
+.metrics strong{display:block;font-size:clamp(24px,3vw,36px);letter-spacing:-.035em}
+.metrics div{min-width:150px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 5%}
+.track{display:flex;flex:1;min-width:0;height:15px;background:var(--track)}
+.track i{background:var(--h)}.track b{background:var(--p)}
+.line{font-size:14px;line-height:2.25;flex-wrap:nowrap}
+.line span:first-child{width:122px}.line span:last-child{text-align:right;min-width:55px}
+.line.current{background:#e3eeee;font-weight:700}
+.timeline{display:flex;gap:1px;height:32px}
+.timeline i{background:var(--p);flex:1}.timeline i.h{background:var(--h)}
+.timeline i:hover{outline:2px solid var(--ink)}
+svg{width:100%;display:block}svg text{fill:var(--muted);font:13px system-ui}
+.key{font-size:14px;font-weight:700;color:var(--muted);letter-spacing:.05em}
+.research h2{font-size:clamp(24px,3vw,34px);margin:15px 0 8px}
+.research .controls{margin:0 0 14px}
+.chartWrap{overflow:auto}
+table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:680px;font-size:15px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--border)}
+th:first-child{width:21%}
+td>div{display:flex;align-items:center;gap:8px}
+td i{height:11px;display:block}
+td span:last-child{min-width:62px;text-align:right}
+tr.selected{background:#e3eeee}
+#focus{margin:12px 0 5px}
+.research strong{color:var(--ink)}
+.micro{display:block;margin:8px 0 18px;line-height:1.6}
+.reach{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.reach select{max-width:100%}
+#massCurve{max-width:490px}
+@media(max-width:600px){.chartWrap th:first-child{position:sticky;left:0;background:#fafaf7}.controls{gap:14px}nav{gap:4px}.line span:first-child{width:110px}}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.line{font-size:13px}.metrics div{min-width:43%}button{padding:6px 8px}}
+@media(max-width:760px){
+ .chartWrap table{min-width:0;font-size:12px}
+ .chartWrap th,.chartWrap td{padding:8px 2px;text-align:center}
+ .chartWrap th:first-child{width:24%;text-align:left;position:static}
+ .chartWrap td>div{display:block}
+ .chartWrap td .track{display:block;width:90%;height:6px;margin:0 auto 2px}
+ .chartWrap .weighted{font-size:0}
+ .chartWrap .weighted::after{content:"Weighted";font-size:12px}
+}
+</style>
+<header>
+<div class="key">CHUNKBIAS &nbsp; / &nbsp; TRAINING EXPOSURE</div>
+<h1>Who taught the robot?</h1>
+<p id="lead"></p>
+<div class="controls">
+<nav id="horizons" aria-label="Horizon in actions">Horizon</nav>
+<label>Sampling &amp; mask &nbsp;<select id="strategy" aria-label="Sampling and mask"></select></label>
+</div>
+</header>
+<main>
+<section aria-live="polite">
+<div class="metrics" id="metrics"></div><p id="detail"></p>
+</section>
+<section>
+<h2>Tissue box · Episode 28 · <span id="range"></span></h2>
+<p id="example"></p>
+<div class="timeline" id="timeline"></div>
+<small>Recorded control labels from the original episode. The strip starts at frame 79. Hover for frame identity.</small>
+</section>
+<div class="grid">
+<section>
+<h2>How often does the policy supply a majority?</h2>
+<p>Policy-majority windows / human starts, before masking. Each window counts once.</p>
+<div id="majorities"></div>
+</section>
+<section>
+<h2>Which corrections survive a strict filter?</h2>
+<p>Unique human frames in complete human-only chunks / all human frames.</p>
+<div id="retention"></div>
+</section>
+<section>
+<h2>Who supplies the supervised targets?</h2>
+<p><b class="h">Human</b> and <b class="p">policy</b> shares of active targets. Each eligible occurrence counts once.</p>
+<div id="strategies"></div>
+<small id="counts"></small>
+</section>
+<section>
+<h2>How concentrated is supervision?</h2>
+<p>Cumulative target share against the share of unique exposed actions, most reused first. Dashes show uniform reuse.</p>
+<div id="curve"></div>
+<small id="concentration"></small>
+</section>
+<section>
+<h2>How much does the task matter?</h2>
+<p>Policy majority / human starts in each task at the selected horizon. Hover for counts.</p>
+<div id="tasks"></div>
+</section>
+<section>
+<h2>Reading the comparison</h2>
+<p>Start at the anchor and advance one frame per action. Stop at the episode end. Ignore padded slots. A majority requires more than half of valid positions. The task and horizon charts use fixed sampling rules for comparison.</p>
+<p>Strict selection drops incomplete or mixed windows. Target masking keeps later human corrections even after hand-back. Stopping at hand-back ignores any later corrections in the same chunk.</p>
+<p>Overlapping windows share actions. Effective count is the inverse sum of squared occurrence shares. It cannot establish independence, gradient influence, action quality or performance.</p>
+</section>
+</div>
+<div id="bias" class="research" hidden>
+<section>
+<div class="controls"><div class="key">HUMAN TARGETS ONLY</div><nav id="lowerHorizons" aria-label="Comparison horizon in actions">Horizon</nav></div>
+<h2>Which tasks gain share?</h2>
+<p id="mixLead"></p>
+<div class="reach">
+<label>Inspect task <select id="taskChoice"></select></label>
+<label>Reweight masked targets <select id="objective"><option value="uniform-source-actions">Equal per action</option><option value="uniform-interventions">Equal per intervention</option></select></label>
+</div>
+<p id="focus" aria-live="polite"></p>
+<div class="chartWrap" tabindex="0" role="region" aria-label="Task shares. Scroll horizontally on narrow screens.">
+<table><thead><tr><th>Source task</th><th>Original</th><th class="h">Masked</th><th class="p">Strict</th><th class="weighted">Reweighted</th></tr></thead><tbody id="mix"></tbody></table>
+</div>
+<small class="micro">Each column sums to 100% before rounding. Bars span 0–50%. Original counts distinct actions. Masked and strict count occurrences. Reweighted uses their measured aggregate mass under masking.</small>
+</section>
+<div class="grid">
+<section>
+<h2>Why length matters</h2>
+<p id="lengthLead"></p>
+<div id="lengthChart"></div>
+<p id="lengthDetail" class="micro"></p>
+<small>Bars show the short-run share. Each target belongs to its own correction, even if a window crosses a hand-back.</small>
+</section>
+<section>
+<h2>Who gets the most weight?</h2>
+<p>Cumulative mass against the fraction of human actions, ranked separately from heaviest to lightest.</p>
+<div id="massCurve"></div>
+<p id="rankDetail" class="micro"></p>
+</section>
+</div>
+<section>
+<h2 id="restore"></h2>
+<div class="metrics" id="after"></div>
+<p id="verdict" class="micro"></p>
+<small>Task distance is total variation from the original nine-task distribution. These comparisons count every eligible start once. A minibatch loss can assign different weights.</small>
+</section>
+</div>
+</main>
+<footer>
+Adapted from BodenAI, <a href="https://huggingface.co/datasets/BodenAI/RW-RL-HIL-Dataset/tree/9290f5a96dc91ea58256e81d9ce2dd9621890b51">RW-RL-HIL-Dataset 9290f5a</a> and the parent <a href="https://huggingface.co/datasets/MINT-SJTU/RW-RL-Dataset">RW-RL Dataset</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Inclusive episode ranges converted to control labels, then counted under simulated sampling rules. No model training.
+</footer>
+<script>
+const {series,timeline}=/*MEASUREMENTS*/;
+const el=id=>document.getElementById(id), pct=n=>(100*n).toFixed(1)+'%', fmt=n=>n.toLocaleString('en-US');
+const actions=n=>n+(+n===1?' action':' actions');
+const names={all:'All starts',human:'Human starts',strict:'Strict human',masked:'Human mask',stop:'Stop at hand-back'};
+let k=100;
+const select=el('strategy');
+for(const [key,name] of Object.entries(names))select.add(new Option(name,key));
+select.value='human';
+select.onchange=render;
+for(const key of Object.keys(series)){
+ for(const id of ['horizons','lowerHorizons']){
+  const b=document.createElement('button'); b.textContent=key;
+  b.onclick=()=>{k=Number(key);render()};el(id).append(b)
+ }
+}
+for(const [name] of series[k].tasks)el('taskChoice').add(new Option(name,name));
+el('taskChoice').onchange=el('objective').onchange=render;
+function line(label,v,style,active,caption=''){
+ const tone=style==='human'?'i':'b';
+ const bar='<'+tone+' style="width:'+(100*v)+'%"></'+tone+'>';
+ return '<div class="line '+(active?'current':'')+'" title="'+caption+'"><span>'+label+'</span><div class="track">'+bar+'</div><span>'+pct(v)+'</span></div>'
+}
+function curve(r){
+ let x=0,y=0,points='48,190';
+ for(const [reuse,n] of Object.entries(r.reuse_histogram).reverse()){
+  x+=n;y+=Number(reuse)*n;
+  points+=' '+(48+410*x/r.unique_actions)+','+(190-172*y/r.supervised)
+ }
+ el('curve').innerHTML='<svg viewBox="0 0 486 222" role="img" aria-label="Cumulative exposure by descending reuse"><path d="M48 18V190H458 M48 104H458" fill="none" stroke="#cfdbdf"/><path d="M48 190L458 18" stroke="#456071" stroke-dasharray="5,5"/><polyline points="'+points+'" stroke="#007c70" stroke-width="3" fill="none"/><text x="3" y="22">100%</text><text x="11" y="109">50%</text><text x="28" y="194">0</text><text x="43" y="212">0</text><text x="236" y="212">50%</text><text x="435" y="212">100%</text></svg>';
+ el('concentration').textContent='Top 10% carry '+pct(r.top_10)+' of occurrences. Effective count '+fmt(Math.round(r.effective_actions))+' of '+fmt(r.unique_actions)+' exposed actions.'
+}
+function renderBias(data,masked){
+ el('bias').hidden=false;
+ const {original,strict}=data, ordinary=data.masked, key=el('objective').value;
+ const weighted=data[key], equal=key==='uniform-source-actions';
+ const columns=[original,ordinary,strict,weighted];
+ const colors=['#456071','#007c70','#bb461d','#112f3e'];
+ const names=Object.keys(original.tasks).sort((a,b)=>original.tasks[b][0]-original.tasks[a][0]);
+ const joint=c=>pct(c.tasks[names[0]][0]+c.tasks[names[1]][0]);
+ el('mixLead').textContent='At '+actions(k)+', '+names.slice(0,2).join(' and ')+' together account for '+joint(original)+' of original frames, '+joint(ordinary)+' of masked targets and '+joint(strict)+' of strict targets.';
+ const focus=el('taskChoice').value,t=ordinary.tasks[focus],delta=100*(t[0]-original.tasks[focus][0]);
+ el('focus').textContent=focus+' · '+fmt(t[1])+' distinct actions → '+fmt(t[2])+' masked targets · '+t[3].toFixed(2)+'× mean reuse · '+(delta>=.005?'+':'')+(Math.abs(delta)<.005?0:delta).toFixed(2)+' percentage points.';
+ el('mix').innerHTML=names.map(name=>'<tr class="'+(name===focus?'selected':'')+'"><th scope="row">'+name+'</th>'+columns.map((c,i)=>{
+   const v=c.tasks[name][0];
+   return '<td><div><span class="track"><i style="height:100%;width:'+200*v+'%;background:'+colors[i]+'"></i></span><span>'+pct(v)+'</span></div></td>'
+ }).join('')+'</tr>').join('');
+ const [short,long]=ordinary.lengths;
+ el('lengthLead').textContent=fmt(short[1])+' runs have fewer than '+actions(k)+'. Later actions can appear in more overlapping windows as human starts accumulate.';
+ el('lengthChart').innerHTML=columns.map((c,i)=>line(['Original','Masked','Strict','Reweighted'][i],c.lengths[0][0],i===2?'policy':'human',i===3)).join('');
+ el('lengthDetail').textContent=short[2]===null?'No run is shorter than this horizon. Each action appears once.':'Mean reuse per action is '+short[2].toFixed(2)+' in short runs and '+long[2].toFixed(2)+' in long runs. The medians are '+short[3]+' and '+long[3]+'.';
+ function points(groups){
+   let x=0,y=0,s='48,190';
+   for(const [n,v] of groups){x+=n;y+=v;s+=' '+(48+410*x/masked.unique_actions)+','+(190-172*y)}
+   return s
+ }
+ const before=points(Object.entries(masked.reuse_histogram).reverse().map(([n,f])=>[f,f*n/masked.supervised]));
+ const after=points(equal?[[weighted.action.effective,1]]:Object.entries(masked.duration_histogram).map(([n,f])=>[n*f,f/masked.runs]));
+ el('massCurve').innerHTML='<svg viewBox="0 0 486 244" role="img" aria-label="Exposure concentration before and after weighting"><path d="M48 18V190H458 M48 104H458" stroke="#cfdbdf" fill="none"/><path d="M48 190L458 18" stroke="#456071" stroke-dasharray="3,5"/><polyline points="'+before+'" stroke="#007c70" stroke-width="4" fill="none"/><polyline points="'+after+'" stroke="#112f3e" stroke-width="3" stroke-dasharray="7 4" fill="none"/><text x="3" y="22">100%</text><text x="11" y="109">50%</text><text x="28" y="194">0</text><text x="43" y="210">0</text><text x="236" y="210">50%</text><text x="429" y="210">100%</text><path d="M48 232h34" stroke="#007c70" stroke-width="4"/><text x="90" y="236">Masked</text><path d="M232 232h34" stroke="#112f3e" stroke-width="3" stroke-dasharray="7 4"/><text x="274" y="236">Reweighted</text></svg>';
+ el('rankDetail').textContent='The top 10% carry '+pct(ordinary.action.top_10)+' before weighting and '+pct(weighted.action.top_10)+' after. The diagonal represents equal action mass.';
+ el('restore').textContent=equal?'Can equal action weights restore the original mix?':'What changes with equal intervention weights?';
+ const metrics=[['Task distance before',pct(ordinary.tv)],['Task distance after',pct(weighted.tv)],['Effective actions before',fmt(Math.round(ordinary.action.effective))],['Effective actions after',fmt(Math.round(weighted.action.effective))]];
+ el('after').innerHTML=metrics.map(([a,b])=>'<div>'+a+'<strong>'+b+'</strong></div>').join('');
+ el('verdict').textContent=equal?'Yes, within numerical precision. All '+fmt(masked.unique_actions)+' original human actions are covered. Each action divides its mass across its occurrences.':'Each of the '+fmt(masked.runs)+' corrections receives the same mass, divided among its actions. Individual actions in short runs now carry more weight.'
+}
+function render(){
+ const mode=select.value,modes=series[k].modes,r=modes[mode],baseline=modes.human;
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',Number(b.textContent)===k);
+ el('lead').textContent='At '+actions(k)+', '+pct(baseline.majority_policy_share)+' of '+fmt(baseline.windows)+' human-start windows have a policy majority. The policy supplies '+pct(baseline.supervised_policy/baseline.supervised)+' of valid targets.';
+ const metrics=[['Eligible windows',fmt(r.windows)],['Supervised targets',fmt(r.supervised)],['Human share',pct(r.supervised_human/r.supervised),'h'],['Policy share',pct(r.supervised_policy/r.supervised),'p']];
+ el('metrics').innerHTML=metrics.map(([label,v,tone])=>'<div>'+label+'<strong class="'+(tone||'')+'">'+v+'</strong></div>').join('');
+ el('detail').textContent=names[mode]+' · '+fmt(r.valid)+' valid slots, '+fmt(r.padding)+' padded, '+fmt(r.valid-r.supervised)+' valid slots masked. '+fmt(r.retained_runs)+' of '+fmt(r.runs)+' human runs represented.';
+ const sequence=timeline.slice(0,k).split(''),humans=sequence.filter(t=>t==='H').length;
+ el('range').textContent='Frames 79–'+(78+k);
+ const untilHandBack=sequence.includes('P')?sequence.indexOf('P'):k;
+ el('example').innerHTML='<b class="h">'+humans+' human</b> and <b class="p">'+(k-humans)+' policy</b> actions. '+(mode==='strict'&&humans<k?'This start is ineligible.':(mode==='stop'?untilHandBack:mode==='masked'?humans:k)+' supervised from this start.');
+ el('timeline').innerHTML=sequence.map((tag,i)=>'<i class="'+tag.toLowerCase()+'" title="Frame '+(79+i)+' · '+(tag==='H'?'human':'policy')+'"></i>').join('');
+ const entries=Object.entries(series);
+ el('majorities').innerHTML=entries.map(([h,d])=>line(actions(h),d.modes.human.majority_policy_share,'policy',+h===k)).join('');
+ el('retention').innerHTML=entries.map(([h,d])=>line(actions(h),d.modes.strict.human_retention,'human',+h===k)).join('');
+ el('strategies').innerHTML=Object.entries(modes).map(([id,r])=>{
+  const h=r.supervised_human/r.supervised;
+  return '<div class="line '+(id===mode?'current':'')+'"><span>'+names[id]+'</span><span class="h">'+pct(h)+'</span><div class="track"><i style="width:'+(h*100)+'%"></i><b style="flex:1"></b></div><span class="p">'+pct(1-h)+'</span></div>'
+ }).join('');
+ el('counts').textContent=names[mode]+' · '+fmt(r.supervised_human)+' human and '+fmt(r.supervised_policy)+' policy targets.';
+ el('tasks').innerHTML=series[k].tasks.map(([name,a,b,share])=>line(name,a/b,'policy',false,fmt(a)+' / '+fmt(b)+' windows · '+pct(share)+' policy targets')).join('');
+ curve(r);
+ if(series[k].bias)renderBias(series[k].bias,modes.masked)
+ if(window.renderEvents)window.renderEvents()
+}
+render()
+</script>
+</html>

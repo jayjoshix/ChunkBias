@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 774" width="1200" height="774" role="img" aria-labelledby="title desc">
+<title id="title">Who taught the robot?</title>
+<desc id="desc">Policy majorities rise as forward chunks grow longer. Requiring complete human chunks reduces human frame coverage.</desc>
+<style>text{font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect x="0.00" y="0" width="1200.00" height="774" fill="#fafaf7"/>
+<rect x="0.00" y="0" width="1200.00" height="8" fill="#112f3e"/>
+<text x="52" y="51" fill="#456071" font-size="17" font-weight="700" text-anchor="start">CHUNKBIAS    /    TRAINING EXPOSURE</text>
+<text x="1148" y="51" fill="#456071" font-size="18" font-weight="400" text-anchor="end">BodenAI    /    3,347 episodes    /    9 tasks</text>
+<text x="50" y="119" fill="#112f3e" font-size="54" font-weight="700" text-anchor="start">Who taught the robot?</text>
+<text x="52" y="163" fill="#112f3e" font-size="24" font-weight="400" text-anchor="start">Start once at each human-controlled frame. Look ahead up to 100 actions, including the first.</text>
+<text x="52" y="223" fill="#bb461d" font-size="44" font-weight="700" text-anchor="start">50.5%</text>
+<text x="201" y="219" fill="#112f3e" font-size="23" font-weight="700" text-anchor="start">of windows have a policy majority</text>
+<text x="644" y="223" fill="#bb461d" font-size="44" font-weight="700" text-anchor="start">47.1%</text>
+<text x="793" y="219" fill="#112f3e" font-size="22" font-weight="700" text-anchor="start">of valid targets are policy actions</text>
+<text x="52" y="256" fill="#456071" font-size="18" font-weight="400" text-anchor="start">256,178 of 506,832 windows  ·  ties excluded from numerator</text>
+<text x="644" y="256" fill="#456071" font-size="18" font-weight="400" text-anchor="start">23,554,788 of 50,025,763 targets  ·  padding excluded</text>
+<rect x="52.00" y="284" width="1096.00" height="2" fill="#e2e9ea"/>
+<text x="52" y="326" fill="#bb461d" font-size="24" font-weight="700" text-anchor="start">Policy-majority windows</text>
+<text x="52" y="354" fill="#456071" font-size="18" font-weight="400" text-anchor="start">Share of all human starts</text>
+<text x="600" y="326" fill="#112f3e" font-size="21" font-weight="700" text-anchor="middle">Horizon</text>
+<text x="600" y="354" fill="#456071" font-size="18" font-weight="400" text-anchor="middle">actions</text>
+<text x="1148" y="326" fill="#007c70" font-size="24" font-weight="700" text-anchor="end">Human frames retained</text>
+<text x="1148" y="354" fill="#456071" font-size="18" font-weight="400" text-anchor="end">Share of unique human frames in pure, full chunks</text>
+<text x="600" y="393" fill="#112f3e" font-size="20" font-weight="400" text-anchor="middle">1</text>
+<rect x="148.00" y="377" width="392.00" height="18" fill="#e2e9ea"/>
+<rect x="148.00" y="377" width="0.00" height="18" fill="#bb461d"/>
+<rect x="660.00" y="377" width="392.00" height="18" fill="#e2e9ea"/>
+<rect x="660.00" y="377" width="392.00" height="18" fill="#007c70"/>
+<text x="52" y="393" fill="#bb461d" font-size="20" font-weight="700" text-anchor="start">0.0%</text>
+<text x="1148" y="393" fill="#007c70" font-size="20" font-weight="700" text-anchor="end">100.0%</text>
+<text x="600" y="425" fill="#112f3e" font-size="20" font-weight="400" text-anchor="middle">8</text>
+<rect x="148.00" y="409" width="392.00" height="18" fill="#e2e9ea"/>
+<rect x="148.00" y="409" width="14.56" height="18" fill="#bb461d"/>
+<rect x="660.00" y="409" width="392.00" height="18" fill="#e2e9ea"/>
+<rect x="660.00" y="409" width="391.77" height="18" fill="#007c70"/>
+<text x="52" y="425" fill="#bb461d" font-size="20" font-weight="700" text-anchor="start">3.7%</text>
+<text x="1148" y="425" fill="#007c70" font-size="20" font-weight="700" text-anchor="end">99.9%</text>
+<text x="600" y="457" fill="#112f3e" font-size="20" font-weight="400" text-anchor="middle">16</text>
+<rect x="148.00" y="441" width="392.00" height="18" fill="#e2e9ea"/>
+<rect x="148.00" y="441" width="33.96" height="18" fill="#bb461d"/>
+<rect x="660.00" y="441" width="392.00" height="18" fill="#e2e9ea"/>
+<rect x="660.00" y="441" width="389.71" height="18" fill="#007c70"/>
+<text x="52" y="457" fill="#bb461d" font-size="20" font-weight="700" text-anchor="start">8.7%</text>
+<text x="1148" y="457" fill="#007c70" font-size="20" font-weight="700" text-anchor="end">99.4%</text>
+<text x="600" y="489" fill="#112f3e" font-size="20" font-weight="400" text-anchor="middle">32</text>
+<rect x="148.00" y="473" width="392.00" height="18" fill="#e2e9ea"/>
+<rect x="148.00" y="473" width="71.48" height="18" fill="#bb461d"/>
+<rect x="660.00" y="473" width="392.00" height="18" fill="#e2e9ea"/>
+<rect x="660.00" y="473" width="372.93" height="18" fill="#007c70"/>
+<text x="52" y="489" fill="#bb461d" font-size="20" font-weight="700" text-anchor="start">18.2%</text>
+<text x="1148" y="489" fill="#007c70" font-size="20" font-weight="700" text-anchor="end">95.1%</text>
+<text x="600" y="521" fill="#112f3e" font-size="20" font-weight="400" text-anchor="middle">64</text>
+<rect x="148.00" y="505" width="392.00" height="18" fill="#e2e9ea"/>
+<rect x="148.00" y="505" width="138.93" height="18" fill="#bb461d"/>
+<rect x="660.00" y="505" width="392.00" height="18" fill="#e2e9ea"/>
+<rect x="660.00" y="505" width="305.40" height="18" fill="#007c70"/>
+<text x="52" y="521" fill="#bb461d" font-size="20" font-weight="700" text-anchor="start">35.4%</text>
+<text x="1148" y="521" fill="#007c70" font-size="20" font-weight="700" text-anchor="end">77.9%</text>
+<rect x="40.00" y="531" width="1120.00" height="30" fill="#eaece4"/>
+<text x="600" y="553" fill="#112f3e" font-size="20" font-weight="700" text-anchor="middle">100</text>
+<rect x="148.00" y="537" width="392.00" height="18" fill="#e2e9ea"/>
+<rect x="148.00" y="537" width="198.14" height="18" fill="#bb461d"/>
+<rect x="660.00" y="537" width="392.00" height="18" fill="#e2e9ea"/>
+<rect x="660.00" y="537" width="213.20" height="18" fill="#007c70"/>
+<text x="52" y="553" fill="#bb461d" font-size="20" font-weight="700" text-anchor="start">50.5%</text>
+<text x="1148" y="553" fill="#007c70" font-size="20" font-weight="700" text-anchor="end">54.4%</text>
+<text x="600" y="585" fill="#112f3e" font-size="20" font-weight="400" text-anchor="middle">128</text>
+<rect x="148.00" y="569" width="392.00" height="18" fill="#e2e9ea"/>
+<rect x="148.00" y="569" width="231.42" height="18" fill="#bb461d"/>
+<rect x="660.00" y="569" width="392.00" height="18" fill="#e2e9ea"/>
+<rect x="660.00" y="569" width="151.97" height="18" fill="#007c70"/>
+<text x="52" y="585" fill="#bb461d" font-size="20" font-weight="700" text-anchor="start">59.0%</text>
+<text x="1148" y="585" fill="#007c70" font-size="20" font-weight="700" text-anchor="end">38.8%</text>
+<text x="52" y="632" fill="#112f3e" font-size="21" font-weight="700" text-anchor="start">Tissue box   /   Episode 28   /   Source frames 79–178</text>
+<text x="950" y="632" fill="#007c70" font-size="20" font-weight="700" text-anchor="end">18 human</text>
+<text x="1148" y="632" fill="#bb461d" font-size="20" font-weight="700" text-anchor="end">82 policy</text>
+<rect x="52.00" y="649" width="9.10" height="30" fill="#007c70"/>
+<rect x="62.96" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="73.92" y="649" width="9.10" height="30" fill="#007c70"/>
+<rect x="84.88" y="649" width="9.10" height="30" fill="#007c70"/>
+<rect x="95.84" y="649" width="9.10" height="30" fill="#007c70"/>
+<rect x="106.80" y="649" width="9.10" height="30" fill="#007c70"/>
+<rect x="117.76" y="649" width="9.10" height="30" fill="#007c70"/>
+<rect x="128.72" y="649" width="9.10" height="30" fill="#007c70"/>
+<rect x="139.68" y="649" width="9.10" height="30" fill="#007c70"/>
+<rect x="150.64" y="649" width="9.10" height="30" fill="#007c70"/>
+<rect x="161.60" y="649" width="9.10" height="30" fill="#007c70"/>
+<rect x="172.56" y="649" width="9.10" height="30" fill="#007c70"/>
+<rect x="183.52" y="649" width="9.10" height="30" fill="#007c70"/>
+<rect x="194.48" y="649" width="9.10" height="30" fill="#007c70"/>
+<rect x="205.44" y="649" width="9.10" height="30" fill="#007c70"/>
+<rect x="216.40" y="649" width="9.10" height="30" fill="#007c70"/>
+<rect x="227.36" y="649" width="9.10" height="30" fill="#007c70"/>
+<rect x="238.32" y="649" width="9.10" height="30" fill="#007c70"/>
+<rect x="249.28" y="649" width="9.10" height="30" fill="#007c70"/>
+<rect x="260.24" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="271.20" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="282.16" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="293.12" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="304.08" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="315.04" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="326.00" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="336.96" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="347.92" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="358.88" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="369.84" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="380.80" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="391.76" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="402.72" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="413.68" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="424.64" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="435.60" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="446.56" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="457.52" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="468.48" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="479.44" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="490.40" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="501.36" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="512.32" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="523.28" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="534.24" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="545.20" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="556.16" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="567.12" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="578.08" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="589.04" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="600.00" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="610.96" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="621.92" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="632.88" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="643.84" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="654.80" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="665.76" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="676.72" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="687.68" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="698.64" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="709.60" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="720.56" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="731.52" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="742.48" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="753.44" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="764.40" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="775.36" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="786.32" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="797.28" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="808.24" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="819.20" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="830.16" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="841.12" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="852.08" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="863.04" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="874.00" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="884.96" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="895.92" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="906.88" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="917.84" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="928.80" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="939.76" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="950.72" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="961.68" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="972.64" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="983.60" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="994.56" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="1005.52" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="1016.48" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="1027.44" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="1038.40" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="1049.36" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="1060.32" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="1071.28" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="1082.24" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="1093.20" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="1104.16" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="1115.12" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="1126.08" y="649" width="9.10" height="30" fill="#bb461d"/>
+<rect x="1137.04" y="649" width="9.10" height="30" fill="#bb461d"/>
+<text x="52" y="706" fill="#007c70" font-size="17" font-weight="700" text-anchor="start">79</text>
+<text x="260" y="706" fill="#bb461d" font-size="17" font-weight="700" text-anchor="start">98</text>
+<text x="1148" y="706" fill="#bb461d" font-size="17" font-weight="700" text-anchor="end">178</text>
+<text x="52" y="750" fill="#456071" font-size="18" font-weight="400" text-anchor="start">BodenAI / RW-RL-HIL-Dataset · 9290f5a · CC BY 4.0   |   Overlapping windows share actions. Counts describe labels only.</text>
+</svg>

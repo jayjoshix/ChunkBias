@@ -8,7 +8,7 @@ We started one 100-action window at every human-controlled frame in [BodenAI’s
 
 ![Mean target appearances per action at horizon 100. Masking policy actions gives 8.45 for the first ten and 66.42 for the last ten. Stopping at hand-back gives 5.50 and 66.03.](docs/first-last.svg)
 
-[Read the technical article](docs/training-exposure.md) · [Explore the offline report](docs/training-exposure.html)
+[Read the technical article](docs/training-exposure.md) · [Explore the offline report](https://jayjoshix.github.io/ChunkBias/docs/training-exposure.html)
 
 On GitHub, open the report link, click **Download raw file**, then open the saved HTML in a browser. From a checkout, open `docs/training-exposure.html` directly. All plots and controls work offline.
 

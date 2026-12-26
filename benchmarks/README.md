@@ -68,6 +68,26 @@ After [acquiring the summaries](../docs/events.md#how-to-reproduce-and-inspect),
 python benchmarks/measure_events.py artifacts/exposure-summaries artifacts/events-benchmark
 ```
 
+## Annotation timing
+
+One fresh process per row on Windows, Intel Core i5-8350U, CPython 3.12.5. Both runs include reading and verifying nine pinned summaries, population selection, exposure calculations, paired comparisons and reverse thresholds. Timing begins after imports and excludes serialization, the independent oracle, bootstrap and rendering. Peak working set covers the entire process. Other validation ran concurrently during part of the grid measurement. These are single observations under uncontrolled CPU load.
+
+| Study | Scenario rows including tasks | Load | Total wall | Process CPU | Peak |
+|---|---:|---:|---:|---:|---:|
+| Three selectors, K=100, shifts −1, 0, +1, before decomposition | 90 | 0.261 s | 2.349 s | 2.328 s | 85.08 MiB |
+| Same with decomposition and weighted overlap | 90 | 0.299 s | 3.474 s | 3.422 s | 98.57 MiB |
+| Seven modes, seven horizons, −5 through +5, before decomposition | 5,390 | 0.270 s | 76.699 s | 74.641 s | 102.54 MiB |
+| Same with decomposition and weighted overlap | 5,390 | 0.320 s | 141.995 s | 132.812 s | 118.27 MiB |
+
+Before refers to the unreleased timing engine retained locally for comparison. An earlier measurement on that engine was 108.359 CPU seconds and 101.37 MiB for the grid. Variation in load and power management limits direct performance attribution. The extended analysis keeps additional arrays of per-start and per-target counts to normalize pair overlap separately by task and across tasks.
+
+Use the [pinned study instructions](../docs/stress.md#reproduction) to obtain the summaries.
+
+```sh
+python benchmarks/measure_stress.py artifacts/exposure-summaries
+python benchmarks/measure_stress.py artifacts/exposure-summaries --grid
+```
+
 ## Reproduce
 
 With the export and test extras, after fetching the samples, use fresh destinations. Repeat the block for takeover and for a second run with new directory names.

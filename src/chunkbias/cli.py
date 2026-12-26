@@ -14,18 +14,24 @@ from .exposure_io import analyze, load_traces, print_bias, print_report
 from .hub import fetch
 from .pipeline import run
 from .rebalance import FILTERS, OBJECTIVES, ExposurePlan
+from .stress_io import options, run_stress
 
 
-def _inputs(cmd):
+def _inputs(cmd, *, stress=False):
     cmd.add_argument(
-        "dataset", type=Path, help="Local LeRobot root, ChunkBias export or summary directory"
+        "dataset",
+        type=Path,
+        help="Complete LeRobot episodes or summaries"
+        if stress
+        else "Local LeRobot root, ChunkBias export or summary directory",
     )
-    cmd.add_argument(
-        "--padding",
-        choices=("clip", "drop"),
-        default="clip",
-        help="Mask unavailable slots or drop incomplete chunks",
-    )
+    if not stress:
+        cmd.add_argument(
+            "--padding",
+            choices=("clip", "drop"),
+            default="clip",
+            help="Mask unavailable slots or drop incomplete chunks",
+        )
     mapping = cmd.add_mutually_exclusive_group()
     mapping.add_argument("--flag", help="Confirm binary control column")
     mapping.add_argument(
@@ -44,6 +50,9 @@ def _inputs(cmd):
 def parser() -> argparse.ArgumentParser:
     top = argparse.ArgumentParser(prog="chunkbias", description=__doc__)
     commands = top.add_subparsers(dest="command", required=True)
+    stress = commands.add_parser("stress", help="Measure sensitivity to annotation timing")
+    _inputs(stress, stress=True)
+    options(stress)
     events = commands.add_parser("events", help="Align human target exposure to run boundaries")
     _inputs(events)
     events.add_argument("--horizons", type=int, nargs="+", default=[100])
@@ -147,6 +156,9 @@ def main(argv: list[str] | None = None) -> int:
     folder = args.pop("subdir", None)
     lerobot = args.pop("format", None) == "lerobot"
     try:
+        if cmd == "stress":
+            run_stress(data, as_json, args)
+            return 0
         if cmd == "events":
             traces, provenance, warnings = load_traces(
                 data, **{key: args.pop(key) for key in ("flag", "ranges", "summaries")}

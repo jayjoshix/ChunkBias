@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>One frame early, one frame late · ChunkBias</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112f3e;--muted:#456071;--early:#006f65;--late:#b53e12;--line:#ccd9d8;--paper:#fafaf7}
+body{margin:auto;max-width:1220px;padding:28px 4vw;background:var(--paper);color:var(--ink);font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(38px,6vw,74px);letter-spacing:-.055em;line-height:1.05;margin:18px 0 12px}h2{font-size:22px;letter-spacing:-.03em;line-height:1.2;margin-bottom:9px}
+p,small,footer,figcaption{color:var(--muted)}small,footer,figcaption,.note{font-size:14px}
+header{border-top:5px solid;padding:16px 0 24px}header p{max-width:790px;font-size:18px}
+.kicker{font-size:12px;font-weight:720;text-transform:uppercase;letter-spacing:.12em;display:flex;gap:14px;justify-content:space-between;color:var(--early)}
+label{display:block;font-size:13px;font-weight:650}
+select,button{font:inherit;color:inherit;border:1px solid #97adaf;border-radius:5px;background:white;cursor:pointer}
+select{display:block;width:100%;margin-top:6px;padding:9px 5px;font-size:15px;min-width:0}
+button:focus-visible,select:focus-visible{outline:3px solid #087ccd;outline-offset:2px}
+.controls,.split,.pair{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.controls{grid-template-columns:1.2fr 1.2fr 1.25fr .65fr 1fr;gap:14px;margin-bottom:10px}
+section,footer{padding:24px 0;border-top:1px solid var(--line)}
+section.controlsBox{background:#edf2f0;padding:17px;border-top:2px solid var(--ink);margin-bottom:24px}
+.split{gap:4%;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.feature{grid-template-columns:minmax(0,4fr) minmax(0,5fr);border:0;padding-top:3px}
+.big{font-size:clamp(48px,6vw,80px);font-weight:700;letter-spacing:-.06em;line-height:1.15}
+.early{color:var(--early)}.late{color:var(--late)}
+.pair{gap:12px;margin:18px 0}
+.pair>div{border-top:3px solid;padding-top:8px}
+.pair b{display:block;font-size:clamp(22px,2.6vw,34px);letter-spacing:-.04em}
+table{width:100%;font-size:14px;border-collapse:collapse;margin:12px 0}
+th,td{text-align:right;padding:7px 2px;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}th{font-weight:620}
+tr.current{background:#e4f0ed}
+svg{width:100%;display:block;overflow:visible}svg text{font-size:13px;fill:var(--muted)}
+.heat{overflow-x:auto;padding:4px}
+.heat table{table-layout:fixed;min-width:550px;font-size:13px}
+.heat td,.heat th{text-align:center;border:0;padding:2px}
+.heat button{width:100%;padding:9px 0;border:1px solid transparent;border-radius:3px}
+.heat button:hover,.heat button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #122f3e,inset 0 0 0 3px white}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.heading select{display:inline-block;width:auto;margin:0 0 0 7px}
+#example{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:17px 0}
+#example span{display:block;background:#edf2f0;text-align:center;font-size:12px;border-radius:4px;padding:8px 1px}
+#example b{display:block;font-size:25px}
+#example .hot{background:#fbe0d3;color:#922e07}
+#example .on{background:#cfebe3;color:#005c53}
+a{color:var(--early)}
+.ph,.new_ph{--fill:#006f65}.hp,.new_hp{--fill:#ae3b11}.pp,.new_pp{--fill:#60458c}.shared{--fill:#425e70}.lost{--fill:#fff}
+.lost{color:#913319!important;box-shadow:inset 0 0 0 2px #ba6545}
+.bars{display:flex;height:34px;background:#ebefef;margin:12px 0}
+.bars span,.key i,.matrix td.mark{background:var(--fill);color:white}
+.key{display:flex;gap:8px 20px;flex-wrap:wrap;font-size:14px;margin:16px 0 6px}
+.key i{display:inline-block;min-width:28px;text-align:center;font-style:normal;font-weight:650;border-radius:3px;margin-right:5px}
+.endpoint{font-weight:650;color:var(--fill);white-space:nowrap}
+#mix{padding-top:0;border:0}
+#lead{font-size:clamp(25px,3vw,35px);letter-spacing:-.035em}
+#mix h3{margin:20px 0 4px;font-size:18px}
+.counts{display:flex;justify-content:space-between;gap:6px;font-size:14px}
+.counts b{display:block;color:var(--fill);font-size:clamp(17px,2.2vw,26px)}
+.matrix{max-width:385px;margin:auto}
+.matrix table{table-layout:fixed;border-spacing:4px;border-collapse:separate}
+.matrix td,.matrix th{border:none;text-align:center;font-size:15px;border-radius:3px;padding:5px 0}
+.matrix td{background:#ebefef;font-weight:700}
+.matrix caption{font-weight:650;margin:5px 0}
+.matrix th.selected{background:#def1ea;border-bottom:3px solid #006f65}
+.matrix th:first-child{width:15%}
+.matrix p{text-align:center}
+.matrix .axis{background:none;color:var(--muted);font-weight:500}
+:focus-visible{outline:3px solid #086fc2;outline-offset:3px}
+@media(max-width:550px){.counts{font-size:12px}.counts b{font-size:18px}#mix .split{gap:0}.matrix td,.matrix th{font-size:13px}}
+@media(max-width:900px){.controls{grid-template-columns:1fr 1fr}.split{grid-template-columns:100%;gap:26px}body{max-width:740px}.feature .big{font-size:54px}}
+@media(max-width:550px){body{padding:18px 4%}section.controlsBox{padding:12px}.controls{gap:9px}select{font-size:14px}.controls label:first-child{grid-column:span 2}th,td{font-size:12px;padding:7px 1px}.kicker{font-size:10px}svg text{font-size:17px}.pair b{font-size:23px}header p{font-size:16px}h2{font-size:20px}}
+@media(max-width:370px){.controls{display:block}.controls label{margin-bottom:8px}}
+</style>
+<header>
+<div class="kicker"><span>ChunkBias &nbsp; / &nbsp; Research</span><span>Timing sensitivity</span></div>
+<h1>One frame early, one frame late</h1>
+<p>A pair connects a window’s starting observation to one target action. Move the human-control labels and see which pairs change in nine BodenAI tasks.</p>
+</header>
+<section class="controlsBox" aria-label="Study controls">
+<div class="controls">
+<label>Population<select id="pop"><option value="paired">Paired · ±1 frame</option><option value="grid">Full grid · ±5 frames</option></select></label>
+<label>Task<select id="task"></select></label>
+<label>Perturbation<select id="mode"></select></label>
+<label>Horizon<select id="h"></select></label>
+<label>Shift magnitude<select id="mag"></select></label>
+</div>
+<p id="population" class="note"></p>
+</section>
+<section id="mix" aria-live="polite">
+<h2 id="lead"></h2>
+<p id="interpret"></p>
+<div class="split" id="composition"></div>
+<p class="note" id="account"></p>
+</section>
+<section>
+<div class="heading"><h2>Read the pairs one cell at a time</h2><label>Example horizon<select id="toyK"><option>1</option><option>2</option><option selected>4</option></select></label></div>
+<p>Separate example with four human actions between two policy frames. Both selectors move by one frame. Columns show the original control timeline. Underlines mark the shifted selection.</p>
+<div class="key"><span><i class="shared">✓</i>Shared</span><span><i class="lost">×</i>Removed</span><span><i class="new_ph">PH</i>Policy start, human target</span><span><i class="new_hp">HP</i>Human start, policy target</span><span><i class="new_pp">PP</i>Both policy</span></div>
+<div class="split" id="matrices" aria-live="polite"></div>
+<p class="note">Each row is a start and each column a target. Empty cells belong to neither set. Shifting every eligible frame moves each pair diagonally. Slide the common cells back by the same amount and they match the overlap for the opposite shift. This requires both shifts to fit. The control labels at the two ends can still differ.</p>
+</section>
+<section class="split feature">
+<div aria-live="polite">
+<div class="kicker" id="comparison"></div>
+<div class="big" id="ratio"></div>
+<p id="summary"></p>
+<div class="pair" id="pair"></div>
+<p id="scenario" class="note"></p>
+</div>
+<figure>
+<div class="heading"><h2>Policy share of target weight</h2><label>Equal weight per<select id="obj"><option value="occurrence">Occurrence</option><option value="window">Window</option><option value="source">Source action</option></select></label></div>
+<div id="curve"></div>
+<figcaption id="axis"></figcaption>
+</figure>
+</section>
+<section class="split">
+<div><h2>What the objective changes</h2>
+<p class="note">Policy share under three ways to divide the same supervision.</p>
+<div id="weights"></div>
+<div id="overlap"></div>
+<p class="note">Overlap sums the smaller of the two normalized weights on each shared pair. It can decrease even when the number of shared pairs stays constant.</p>
+<p class="note">Windows split one unit across their retained targets. Only nonempty windows and reachable source actions can receive mass. Reweighting cannot restore an omitted action.</p></div>
+<div><h2>What the sampler loses</h2>
+<p id="base" class="note"></p>
+<div id="loss"></div>
+<p class="note">A pair identifies both a start and a target. The same action reached from a new start forms a different pair. Total variation compares normalized counts on the same frames.</p></div>
+</section>
+<section>
+<h2>Horizon × shift</h2>
+<p class="note" id="legend"></p>
+<div class="heat" id="heat" tabindex="0" role="region" aria-label="Horizon by shift"></div>
+<p class="note">Choose a colored cell to compare both signs at that magnitude. The middle column shows the original labels. Scroll sideways on small screens.</p>
+</section>
+<section class="split">
+<div>
+<div class="heading"><h2>First threshold crossing</h2><label>Above<select id="limit"><option>0.5%</option><option selected>1%</option><option>2%</option><option>5%</option><option>10%</option></select></label></div>
+<p class="note">Smallest tested shift strictly above the selected research threshold. A dash means no crossing on this grid. These cutoffs have no established safety meaning.</p>
+<div id="reverse"></div>
+<p class="note">Loss divides missing human pairs by original pairs. Coverage loss counts corrections with no reachable human target. Empty frequency divides by all sampled starts.</p>
+</div>
+<div>
+<div class="heading"><h2>Inside one correction</h2><label>Shift<select id="demo"><option value="-1">Early</option><option value="0">Original</option><option value="1" selected>Late</option></select></label></div>
+<p class="note">A separate toy example with four human actions, horizon four and coupled selection. Numbers show appearances as targets. A dot marks an unselected action.</p>
+<div id="example"></div>
+<p id="why"></p>
+</div>
+</section>
+<footer>
+Simulated annotation shifts on <a href="https://huggingface.co/datasets/BodenAI/RW-RL-HIL-Dataset/tree/9290f5a96dc91ea58256e81d9ce2dd9621890b51">BodenAI’s RW-RL-HIL-Dataset</a> (2026), adapted under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Inclusive ranges converted to frame masks. Their complement is assumed policy. Recorded annotations provide the comparison standard. Physical timing, actual error rates, and robot performance remain unknown.
+</footer>
+<script>
+"use strict";
+const data=__STUDY__;
+const $=id=>document.getElementById(id), val=id=>$(id).value;
+const n=x=>x.toLocaleString("en-US"), pct=x=>x==null?"—":(100*x).toFixed(3)+"%";
+const signed=x=>x>0?"+"+x:String(x).replace("-","−");
+const tasks=["All nine tasks","Clean tabletop","Fold clothes","Hang clothes","Fit spray nozzle","Line trash can","Plug in charger","Pour water","Replace tissues","Scoop litter"];
+const modes={coupled:"Starts + mask",mask:"Target mask only",starts:"Starts only",takeover:"Takeover only",handback:"Hand-back only",resize:"Resize both ends",jitter:"Boundary jitter"};
+const notes={
+ coupled:"Move both window starts and the target mask by the same offset.",
+ mask:"Keep human starts fixed. Shift only the mask that determines which targets count.",
+ starts:"Shift only window starts. An unchanged target mask keeps policy actions out, even when human pairs disappear.",
+ takeover:"Move the first boundary only. A positive shift shortens the correction.",
+ handback:"Move the exclusive end only. A positive shift extends the correction.",
+ resize:"Negative shifts contract both ends. Positive shifts expand both ends.",
+ jitter:"Independent boundary draws with seed 0. The two signs reflect the same draws within the chosen radius. Neither sign implies a systematic delay."
+};
+const objectives={occurrence:"Occurrence",window:"Nonempty window",source:"Reachable source"};
+const cohorts={};
+for(const pop of ["paired","grid"])cohorts[pop]=data[pop].map(row=>Object.fromEntries(data.fields.map((f,i)=>[f,row[i]])));
+const unique=(rows,k)=>[...new Set(rows.map(r=>r[k]))];
+function options(id,values,labels=values){
+ const old=val(id);
+ $(id).replaceChildren(...values.map((v,i)=>new Option(labels[i],v)));
+ if(values.map(String).includes(old))$(id).value=old;
+}
+options("task",unique(cohorts.grid,"task").map(t=>t||""),tasks);
+options("h",unique(cohorts.grid,"horizon"));$("h").value=100;
+function population(){
+ const rows=cohorts[val("pop")], ms=unique(rows,"mode");
+ options("mode",ms,ms.map(m=>modes[m]));
+ options("mag",unique(rows,"shift").filter(d=>d>0));
+ render();
+}
+function plot(rows,obj,mag){
+ const width=480,height=222, x=i=>72+388*i/(rows.length-1);
+ const top=Math.max(...rows.map(r=>r[obj]))||.01;
+ const y=v=>height-190*v/top;
+ let out='<svg viewBox="0 0 490 270" role="img" aria-label="Policy weight by signed frame shift. Exact comparisons in the table below.">';
+ for(let j=0;j<=4;j++){
+  const v=top*j/4;
+  out+='<path stroke="#ccd9d8" d="M72 '+y(v)+'H466"/><text text-anchor="end" x="66" y="'+(y(v)+5)+'">'+(v*100).toFixed(top<.01?3:2)+'%</text>';
+ }
+ rows.forEach((r,i)=>{
+  const color=r.shift<0?"#006f65":r.shift>0?"#b53e12":"#456071";
+  const cx=x(i),cy=y(r[obj]);
+  if(i)out+='<path fill="none" stroke-width="3" stroke="'+(r.shift>0?"#b53e12":"#006f65")+'" d="M'+x(i-1)+' '+y(rows[i-1][obj])+' L'+cx+' '+cy+'"/>';
+  out+='<text x="'+cx+'" y="248" text-anchor="middle">'+signed(r.shift)+'</text>';
+  out+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(Math.abs(r.shift)==mag?7:4)+'" fill="'+color+'" stroke="white" stroke-width="1.5"><title>'+signed(r.shift)+' frames · '+pct(r[obj])+'</title></circle>';
+ });
+ $("curve").innerHTML=out+"</svg>";
+}
+function table(headers,rows){
+ return '<table><thead><tr>'+headers.map(h=>'<th scope="col">'+h+'</th>').join("")+'</tr></thead><tbody>'+rows.map(([label,values,current])=>'<tr class="'+(current?"current":"")+'"><th scope="row">'+label+'</th>'+values.map(v=>'<td>'+v+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
+}
+function composition(sides,headers){
+ const [a,b]=sides;
+ const matched=a.lost===b.lost&&a.introduced===a.lost&&b.introduced===b.lost;
+ $("lead").textContent=matched?n(a.lost)+" pairs replaced in each direction":"Which pairs changed?";
+ const ratio=a.incorrect? (b.incorrect/a.incorrect).toFixed(2)+"×":"";
+ $("interpret").textContent=matched&&ratio?
+   headers[1]+" gives "+ratio+" as many policy target occurrences as "+headers[0].toLowerCase()+". Compare the new pairs by original start → target control.":
+   "Each bar partitions the newly introduced pairs by original start → target control.";
+ const groups=[["new_ph","Policy → human"],["new_hp","Human → policy"],["new_pp","Policy → policy"]];
+ $("composition").innerHTML=sides.map((r,i)=>{
+   const bar=groups.map(([key])=>'<span class="'+key+'" style="width:'+(r.introduced?100*r[key]/r.introduced:0)+'%"></span>').join("");
+   const counts=groups.map(([key,title])=>'<span class="'+key+'">'+title+'<b>'+n(r[key])+'</b></span>').join("");
+   const share=r.introduced?pct(r.policy_start_share)+" have policy starts · "+pct(r.policy_target_share)+" have policy targets.":"No new pairs. Endpoint shares are undefined.";
+   return '<div><h3>'+headers[i]+'</h3><p class="note">'+n(r.lost)+' removed · '+n(r.introduced)+' introduced</p><div class="bars" aria-hidden="true">'+bar+'</div><div class="counts">'+counts+'</div><p class="note">'+share+'</p></div>';
+ }).join("");
+ $("account").textContent="Of "+n(a.baseline)+" original pairs, "+n(a.shared)+" remain at "+signed(a.shift)+" and "+n(b.shared)+" at "+signed(b.shift)+". Every human → human pair was already eligible. Endpoint percentages share the both-policy group. Policy context can accompany a useful human action.";
+}
+function matrices(){
+ const k=val("toyK"),toy=data.toy[k];
+ $("matrices").innerHTML=[-1,1].map(d=>{
+   const {cells,selected,total,policy,lost}=toy[d];
+   const axis=i=>'<th class="'+(selected.includes(i)?"selected":"")+'">'+i+(toy[0].selected.includes(i)?"H":"P")+'</th>';
+   const frames=[0,1,2,3,4,5];
+   const symbols={lost:"×",shared:"✓",new_ph:"PH",new_hp:"HP",new_pp:"PP"};
+   const rows=frames.map(s=>'<tr>'+axis(s)+frames.map(t=>{
+     const cell=cells.find(c=>c[0]===s&&c[1]===t);
+     return cell?'<td class="mark '+cell[2]+'">'+symbols[cell[2]]+'</td>':'<td></td>';
+   }).join("")+'</tr>').join("");
+   return '<div class="matrix"><table><caption>'+(d<0?"Early −1":"Late +1")+' · Target frame →</caption><thead><tr><th>Start ↓</th>'+frames.map(axis).join("")+'</tr></thead><tbody>'+rows+'</tbody></table><p>'+lost+' replaced · '+policy+' of '+total+' targets under policy</p></div>';
+ }).join("");
+}
+function render(){
+ const paired=val("pop")==="paired", k=+val("h"),obj=val("obj"),mode=val("mode"),mag=+val("mag");
+ const all=cohorts[val("pop")].filter(r=>r.mode===mode&&(r.task||"")===val("task"));
+ const rows=all.filter(r=>r.horizon===k), sides=rows.filter(r=>Math.abs(r.shift)===mag);
+ const [a,b]=sides,labels=mode==="jitter"?["Reflected","Draw"]:mode==="resize"?["Contract","Expand"]:["Early","Late"];
+ const headers=sides.map((r,i)=>labels[i]+" "+signed(r.shift));
+ composition(sides,headers);
+ $("population").textContent=n(a.episodes)+" eligible episodes · "+n(a.runs)+" corrections · "+n(a.human)+" human frames. "+(paired?"Both translations fit. Choose Full grid to test more shifts and boundary changes.":"Every shift and mode must fit. This excludes short runs and small gaps.");
+ $("comparison").textContent=headers[1]+" versus "+headers[0]+" · "+k+" steps";
+ $("ratio").textContent=a[obj]?(b[obj]/a[obj]).toFixed(2)+"×":b[obj]?"From zero":"0% both";
+ $("summary").textContent=a[obj]?"Ratio of policy shares under equal weight per "+valLabel("obj").toLowerCase()+".":"No finite ratio because the negative shift assigns zero weight to policy actions.";
+ $("pair").innerHTML=sides.map((r,i)=>'<div class="'+(i?"late":"early")+'">'+headers[i]+'<b>'+pct(r[obj])+'</b><small>'+n(r.incorrect)+' policy targets</small></div>').join("");
+ $("scenario").textContent=notes[mode];
+ plot(rows,obj,mag);
+ $("axis").textContent="Signed shift in frames · "+(paired?"Three measured points.":"Eleven measured points.")+" Lines connect tested settings only.";
+ $("weights").innerHTML=table(["Equal per",...headers],Object.entries(objectives).map(([m,name])=>[name,sides.map(r=>pct(r[m])),m===obj]));
+ $("overlap").innerHTML=table(["Pair weight overlap",...headers],Object.entries(objectives).map(([m,name])=>[name,sides.map(r=>pct(r[m+"_overlap"])),m===obj]));
+ $("base").textContent=n(a.baseline)+" original human start–target pairs at this horizon.";
+ $("loss").innerHTML=table(["Measure",...headers],Object.entries({retained:"Total after shift",shared:"Shared pairs",incorrect:"Policy targets",lost:"Lost human pairs",added_human:"New human targets",empty:"Empty windows",unreachable:"Unreachable targets",tv:"Frame TV",after_share:"Share of pooled pairs"}).map(([field,label])=>[label,sides.map(r=>["tv","after_share"].includes(field)?pct(r[field]):n(r[field]))]));
+ const max=Math.max(...all.map(r=>r[obj]));
+ $("legend").textContent="Policy weight in percent · "+(max?"Darker cells approach the panel maximum of "+pct(max)+".":"All policy shares are zero.")+" A dot indicates an undefined share.";
+ $("heat").innerHTML=table(["Steps",...rows.map(r=>signed(r.shift))],unique(all,"horizon").map(h=>[h,all.filter(r=>r.horizon===h).map(r=>{
+  const f=max?Math.sqrt(r[obj]/max):0;
+  const color=r.shift<0?"0,84,77":"130,40,8";
+  const value=r[obj]==null?"·":r[obj]===0?"0":(r[obj]*100<.005?"<.01":(r[obj]*100).toFixed(2));
+  if(!r.shift)return value;
+  return '<button data-h="'+h+'" data-d="'+Math.abs(r.shift)+'" aria-label="'+h+' steps, shift '+r.shift+', '+pct(r[obj])+'" aria-pressed="'+(h===k&&Math.abs(r.shift)===mag)+'" style="background:rgba('+color+','+(f>.56?.8+f*.2:f*.8)+');color:'+(f>.56?"white":"#08242c")+'">'+value+'</button>';
+ })]));
+ const limit=parseFloat(val("limit"))/100;
+ const metrics={...objectives,loss:"Human pair loss",coverage_loss:"Correction loss",empty_rate:"Empty frequency"};
+ $("reverse").innerHTML=table(["Measure",...labels],Object.entries(metrics).map(([m,name])=>[objectives[m]?"Policy · "+name.toLowerCase():name,[-1,1].map(sign=>{
+  const hit=rows.filter(r=>sign*r.shift>0&&r[m]!=null&&r[m]>limit).sort((x,y)=>Math.abs(x.shift)-Math.abs(y.shift))[0];
+  return hit?signed(hit.shift):"—";
+ }),m===obj]));
+}
+function valLabel(id){return $(id).selectedOptions[0].textContent}
+function example(){
+ const d=+val("demo");
+ $("example").innerHTML=Array.from({length:6},(_,i)=>{
+  const v=data.toy[4][d].counts[i],h=i>0&&i<5,on=v>0;
+  return '<span class="'+(on?h?"on":"hot":"")+'">'+(h?"Human":"Policy")+'<b>'+(on?v:"·")+'</b></span>';
+ }).join("");
+ $("why").textContent=d===0?"Each selected action can be reached from its own start and every earlier selected start. All ten pairs are human.":d<0?"Only the first start reaches the policy action. It gets one of ten pairs. The final human action disappears.":"All four starts reach the policy action. It gets four of ten pairs. The first human action disappears.";
+}
+$("pop").onchange=population;
+for(const id of ["task","mode","h","obj","mag","limit"])$(id).onchange=render;
+$("heat").onclick=e=>{
+ const button=e.target.closest("button");
+ if(!button)return;
+ const left=$("heat").scrollLeft;
+ $("h").value=button.dataset.h;$("mag").value=button.dataset.d;
+ render();
+ $("heat").scrollLeft=left;
+ $("heat").querySelector('[aria-label="'+button.getAttribute("aria-label")+'"]').focus({preventScroll:true});
+};
+$("demo").onchange=example;
+$("toyK").onchange=matrices;
+population();example();matrices();
+</script>
+</html>

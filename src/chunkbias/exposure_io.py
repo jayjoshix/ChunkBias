@@ -58,9 +58,11 @@ def _segments(ranges, labels=(), start=0, stop=None):
         i = end
 
 
-def _source(src, adapter, report):
+def _source(src, adapter, report, require_separated):
     for ep in scan(src, adapter, report, False, False):
         if not report["severity"]["ERROR"]:
+            if require_separated and any(i.code == "ranges.adjacent" for i in ep.issues):
+                raise ValueError(f"Adjacent intervention ranges in episode {ep.number}")
             yield Trace.from_controls(
                 ep.number,
                 ep.controls,
@@ -158,7 +160,7 @@ def _clips(root, manifest):
             raise ValueError("Inconsistent provenance totals")
 
 
-def _summaries(root):
+def _summaries(root, require_separated):
     """Explicitly assume a complete policy complement for inclusive Boden-style annotations."""
     paths = sorted(root.glob("*/meta/episodes.jsonl"))
     if (root / "meta/episodes.jsonl").exists():
@@ -184,6 +186,10 @@ def _summaries(root):
                 raise ValueError("Invalid length or duplicate episode key")
             numbers.add(number)
             spans = parse_ranges(row["intervention_ranges"], n)
+            if require_separated and any(
+                a == b for (_, b), (a, _) in zip(spans, spans[1:], strict=False)
+            ):
+                raise ValueError(f"Adjacent intervention ranges in {task}/{number}")
             if (
                 row["intervention_segments"] != len(spans)
                 or row["has_intervention"] is not bool(spans)
@@ -210,6 +216,7 @@ def load_traces(
     flag=None,
     ranges=False,
     summaries=False,
+    require_separated=False,
 ) -> tuple[list[Trace], str, list[str]]:
     """Analyze a local source or extraction without loading models or decoding media."""
     root = Path(dataset).resolve()
@@ -222,7 +229,7 @@ def load_traces(
     if summaries and sidecars:
         raise ValueError("Cannot override ChunkBias provenance with summaries")
     if summaries:
-        traces = _summaries(root)
+        traces = _summaries(root, require_separated)
         provenance = (
             "Local summary coordinates only. Inclusive human ranges and assumed policy complement."
         )
@@ -234,7 +241,7 @@ def load_traces(
         src = Source(root)
         adapter = detect(src, flag, ranges)
         validation = scan_report(src, adapter)
-        traces = _source(src, adapter, validation)
+        traces = _source(src, adapter, validation, require_separated)
         provenance = "Observable dataset rows only. Earlier duplication cannot be inferred."
     traces = list(traces)
     warnings = (

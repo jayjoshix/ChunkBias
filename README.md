@@ -1,6 +1,18 @@
 # ChunkBias
 
-**Measuring how action chunking changes human supervision in robot learning.**
+ChunkBias is an offline Python tool for robot-learning datasets. It measures how often each action becomes a training target, tests sensitivity to annotation timing and extracts human corrections with their context.
+
+## One frame early, one frame late
+
+Moving human-control labels one frame in either direction replaced **412,341 supervision pairs**. The late shift gave policy actions **14.84×** as many target appearances as the early shift.
+
+![At horizon 100 both shifts replaced 412,341 pairs. Most new pairs early started under policy control and targeted a human action. Most new pairs late did the reverse.](docs/stress.svg)
+
+A pair links a window's starting observation to one target action. We moved both the start selector and target mask on the 2,954 episodes where either shift fit. The comparison uses 100-frame forward windows and original [BodenAI](https://huggingface.co/datasets/BodenAI/RW-RL-HIL-Dataset/tree/9290f5a96dc91ea58256e81d9ce2dd9621890b51) labels as the reference. The offsets are simulated. Policy context may be useful for learning a human recovery.
+
+[Timing article](docs/stress.md) · [Interactive pair matrices](https://jayjoshix.github.io/ChunkBias/docs/stress.html) · [Timing API and denominators](docs/stress-api.md)
+
+## Which actions get repeated?
 
 Across 5,829 human corrections, the last ten actions appeared as targets **7.86×** as often as the first ten. Stopping at hand-back raised the ratio to **12.00×**.
 
@@ -10,7 +22,7 @@ We started one 100-action window at every human-controlled frame in [BodenAI’s
 
 [Read the technical article](docs/training-exposure.md) · [Explore the offline report](https://jayjoshix.github.io/ChunkBias/docs/training-exposure.html)
 
-On GitHub, open the report link, click **Download raw file**, then open the saved HTML in a browser. From a checkout, open `docs/training-exposure.html` directly. All plots and controls work offline.
+For offline use, open [stress.html](docs/stress.html) or [training-exposure.html](docs/training-exposure.html) from the checkout. On GitHub, use **Download raw file** for the standalone HTML.
 
 ## Why the start matters
 
@@ -50,7 +62,7 @@ print(weights.mass)          # [0.33333333 0.33333333 0.33333333]
 print(weights.window(0, 2))  # [0.16666667 0.        ]
 ```
 
-## Reproduce the study
+## Reproduce both studies
 
 The first command downloads nine pinned episode summaries (1.10 MB), checks their SHA-256 digests and compares counts with literal windows. No video, model or action vectors are needed. For repeats omit `--download` and choose fresh output paths.
 
@@ -58,11 +70,14 @@ The first command downloads nine pinned episode summaries (1.10 MB), checks thei
 python examples/reproduce_exposure.py artifacts/exposure-summaries --download --output artifacts/study.json --manifest artifacts/weights.json.gz
 python examples/reproduce_events.py artifacts/exposure-summaries --output artifacts/events-study
 python examples/exposure_report.py artifacts/study.json artifacts/figures --events artifacts/events-study/events.json
+chunkbias stress artifacts/exposure-summaries --summaries --horizon 100 --shifts=-1:1 --mode coupled mask starts
+python examples/reproduce_stress.py artifacts/exposure-summaries --output artifacts/timing
+python examples/stress_report.py artifacts/timing artifacts/timing/report.html --svg artifacts/timing/stress.svg
 chunkbias exposure artifacts/exposure-summaries --summaries --compare --horizons 100
 chunkbias events artifacts/exposure-summaries --summaries --horizons 100 --widths 10
 ```
 
-Compare `artifacts/figures` with [the published figures and tables](docs). The [event data dictionary](docs/events.md) explains paired counts, contributing runs and cross-intervention targets.
+Compare the generated figures with [the published files](docs). The [timing study](docs/stress.md#reproduction) explains the two populations, weighted overlap and exploratory checks. The [event data dictionary](docs/events.md) explains paired counts, contributing runs and cross-intervention targets.
 
 ## Inspect a LeRobot dataset
 

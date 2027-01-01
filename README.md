@@ -1,14 +1,20 @@
 # ChunkBias
 
-ChunkBias checks **which robot actions your training loss weights, and by how much**. Use it before a sweep to catch a change in supervision when you turn on sample weighting, split a batch, or exclude a correction. The audit runs offline and never edits training weights.
+ChunkBias audits **how much each predicted robot action contributes to the training loss**. It compares the same predictions across weighting rules and batch schedules, and checks whether excluded actions still appear in overlapping chunks. The audit runs offline and never edits training weights.
 
-**0.3.0rc1** is a local release candidate. See the [CI changes](CHANGELOG.md) and [integration limits](docs/limitations.md#training-objective-audits) before adopting it.
+In a controlled LeRobot 0.7.1 PI0 update, setting every sample weight to one changed the loss from **2.166667 to 2.0** with identical errors and padding masks. One window had two valid actions and the other had four. Pooling all six errors gave the shorter window one third of the weight. Averaging the two window means gave it half. Either objective can be intentional. Check the all-ones control before attributing a change to reward scores.
 
-In a controlled LeRobot 0.7.1 PI0 update, enabling all-one weights changed the loss from **2.166667 to 2.0**. One window had two valid actions and another had four. Averaging their means gave the shorter window half the weight. Pooling valid actions gave it a third.
+`main` contains the current release candidate, [v0.3.0rc1](https://github.com/jayjoshix/ChunkBias/releases/tag/v0.3.0rc1). See the [CI changes](CHANGELOG.md) and [integration limits](docs/limitations.md#training-objective-audits).
+
+| Research article | Live interactive report |
+|---|---|
+| [When every weight is one](docs/objectives.md) | [Compare training objectives](https://jayjoshix.github.io/ChunkBias/docs/objectives.html) |
+| [Which actions get repeated?](docs/training-exposure.md) | [Explore training exposure](https://jayjoshix.github.io/ChunkBias/docs/training-exposure.html) |
+| [One frame early, one frame late](docs/stress.md) | [Test annotation timing](https://jayjoshix.github.io/ChunkBias/docs/stress.html) |
 
 ## Check a loss in five minutes
 
-From this checkout with Python 3.12, run a small CPU example. The core package needs NumPy and PyArrow. Framework integration is optional.
+In a Python 3.12 virtual environment, run these commands from the repository root. The examples use synthetic errors and need only NumPy and PyArrow. No model or dataset download is required.
 
 ```sh
 python -m pip install .
@@ -16,7 +22,7 @@ chunkbias audit examples/objectives/two-windows.json
 chunkbias audit examples/objectives/masked.json --reference pooled --candidate provided --max-occurrence-tv 0 --json
 ```
 
-The second audit intentionally exits **1**. Every original frame keeps the same total weight, yet a prediction of frame 1 changes from 1/4 to 1/3. The report identifies the draw, group, starting frame and prediction slot. Set thresholds against your own intended objective. No training rule is universally preferable.
+The first audit reproduces the two losses above. The second intentionally exits **1**. An **occurrence** is one prediction in one window. Its weight for frame 1 rises from 1/4 to 1/3 while another prediction of that frame loses the same amount. A **source-level** check sums weights by original frame and misses this change. The occurrence-level report identifies the draw, group, starting frame and prediction slot.
 
 | Decision | Command |
 |---|---|
@@ -27,11 +33,11 @@ The second audit intentionally exits **1**. Every original frame keeps the same 
 | How sensitive is supervision to timing? | `chunkbias stress` |
 | Are my labels and clips valid? | `chunkbias inspect`, `validate`, `extract` |
 
-[Five-minute walkthrough](docs/quickstart.md) · [Trace format, math and PI0 integration](docs/audit.md) · [Research article](docs/objectives.md) · [Offline interactive report](docs/objectives.html)
+[Five-minute walkthrough](docs/quickstart.md) · [Trace format, math and PI0 integration](docs/audit.md)
 
 **For CI**, choose both objectives in `audit`. A `partition` check uses the recorded reduction unless you specify `--reducer`. If the trace lacks `observed`, name the reducer for any threshold. The [three-draw regression](docs/audit.md#schedule-assumptions) shows how an accidental pooled comparison can otherwise pass. Exclusion residuals use equal-window interventions. Treat exit 2 as an unverifiable check.
 
-The audit measures direct loss coefficients on declared draws and masks. It cannot infer gradient magnitude, policy quality or task success. The PI0 check uses controlled error tensors. A separate small ACT control runs live CPU updates on recorded data. See [scope and limitations](docs/limitations.md).
+The optional recorder supports LeRobot 0.7.1 PI0 with explicit padding masks and one local call per update. Verification used controlled PI0 error tensors and a separate small live ACT control on recorded data, all on a single CPU process. Distributed and mixed-precision training remain unverified. Direct loss coefficients cannot establish gradient magnitude, policy quality or task success. See [scope and limitations](docs/limitations.md).
 
 ## One frame early, one frame late
 
@@ -51,9 +57,9 @@ We started one 100-action window at every human-controlled frame in [BodenAI’s
 
 ![Mean target appearances per action at horizon 100. Masking policy actions gives 8.45 for the first ten and 66.42 for the last ten. Stopping at hand-back gives 5.50 and 66.03.](docs/first-last.svg)
 
-[Read the technical article](docs/training-exposure.md) · [Explore the offline report](https://jayjoshix.github.io/ChunkBias/docs/training-exposure.html)
+[Read the technical article](docs/training-exposure.md) · [Explore training exposure](https://jayjoshix.github.io/ChunkBias/docs/training-exposure.html)
 
-For offline use, open [stress.html](docs/stress.html) or [training-exposure.html](docs/training-exposure.html) from the checkout. On GitHub, use **Download raw file** for the standalone HTML.
+For offline use, open [objectives.html](docs/objectives.html), [stress.html](docs/stress.html) or [training-exposure.html](docs/training-exposure.html) from the checkout. On GitHub, use **Download raw file** for the standalone HTML.
 
 ## Why the start matters
 

@@ -1,8 +1,8 @@
 # When every weight is one
 
-**A training-objective audit for action chunks** · Local v0.3 study · 1 January 2027
+**A training-objective audit for action chunks** · [ChunkBias v0.3.0rc1](https://github.com/jayjoshix/ChunkBias/releases/tag/v0.3.0rc1) · 1 January 2027
 
-[Explore the measurements offline](objectives.html) · [Download all 270 metadata runs](objectives.csv) · [Run the audit](quickstart.md) · [Equations and input contract](audit.md)
+[Explore the live report](https://jayjoshix.github.io/ChunkBias/docs/objectives.html) · [Offline report](objectives.html) · [Download all 270 metadata runs](objectives.csv) · [Run the audit](quickstart.md) · [Equations and input contract](audit.md)
 
 A reward-weighting ablation often starts with a control. Set every weight to one and confirm that the existing loss is unchanged. With a short padded window and a full window, that control can change the training objective before the first reward score enters the calculation.
 

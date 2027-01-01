@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0rc1 · Local release candidate
+## 0.3.0rc1 · [Release candidate](https://github.com/jayjoshix/ChunkBias/releases/tag/v0.3.0rc1)
 
 - Added `audit` for matched loss coefficients, per-slot attribution and explicit CI limits.
 - Added a version-gated, optional LeRobot 0.7.1 PI0 recorder and CPU verification examples.

@@ -4,7 +4,7 @@ Checked 2026-12-19. The samples below resolved anonymously. All counts marked as
 
 ## Reproduce
 
-Start in a fresh checkout with Python 3.12. The full suite uses the export extra. The constraints below cover Windows. On other platforms omit the constraints file. If you already downloaded any samples, omit their names from the fetch command. Run the [metadata study](../README.md#reproduce-the-study) first for the three event tests.
+Start in a fresh checkout with Python 3.12. The full suite uses the export extra. The constraints below cover Windows. On other platforms omit the constraints file. If you already downloaded any samples, omit their names from the fetch command. Run the [metadata study](../README.md#reproduce-the-exposure-and-timing-studies) first for the three event tests.
 
 ```sh
 python -m pip install -c constraints-windows-py312.txt ".[export,test]"

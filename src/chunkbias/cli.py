@@ -7,6 +7,7 @@ import tempfile
 from contextlib import ExitStack
 from pathlib import Path
 
+from . import audit_cli
 from .bias import compare, describe
 from .event_report import WIDTHS, analyze_events, write_csv, write_events
 from .exposure import HORIZONS, STRATEGIES
@@ -50,6 +51,7 @@ def _inputs(cmd, *, stress=False):
 def parser() -> argparse.ArgumentParser:
     top = argparse.ArgumentParser(prog="chunkbias", description=__doc__)
     commands = top.add_subparsers(dest="command", required=True)
+    audit_cli.options(commands)
     stress = commands.add_parser("stress", help="Measure sensitivity to annotation timing")
     _inputs(stress, stress=True)
     options(stress)
@@ -156,6 +158,8 @@ def main(argv: list[str] | None = None) -> int:
     folder = args.pop("subdir", None)
     lerobot = args.pop("format", None) == "lerobot"
     try:
+        if cmd in ("audit", "partition", "exclude"):
+            return audit_cli.run(cmd, data, as_json, args)
         if cmd == "stress":
             run_stress(data, as_json, args)
             return 0
@@ -280,7 +284,16 @@ def main(argv: list[str] | None = None) -> int:
             if failed:
                 print("Validation failed. Run validate --json for evidence.", file=sys.stderr)
         return int(failed)
-    except (OSError, ValueError, KeyError, TypeError, ImportError, RuntimeError, IndexError) as exc:
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        ImportError,
+        RuntimeError,
+        IndexError,
+        OverflowError,
+    ) as exc:
         message = str(exc)
         if isinstance(exc, ImportError):
             message += ". Install '.[export]' from the checkout in a clean environment"

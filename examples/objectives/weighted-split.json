@@ -1,0 +1,9 @@
+{
+  "lengths": {"a": 1, "b": 1, "c": 2},
+  "observed": "provided",
+  "groups": [[
+    {"source": "a", "start": 0, "ids": [0, 0], "mask": [true, false], "weight": 1},
+    {"source": "b", "start": 0, "ids": [0, 0], "mask": [true, false], "weight": 1},
+    {"source": "c", "start": 0, "ids": [0, 1], "mask": [true, true], "weight": 1}
+  ]]
+}

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>When every weight is one · ChunkBias</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112f3e;--muted:#456071;--pool:#006f65;--alt:#b53e12;--line:#ccd9d8;--paper:#fafaf7}
+body{margin:auto;max-width:1220px;padding:28px 4vw;color:var(--ink);background:var(--paper);font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+p,h1,h2,h3,figure{margin:0}
+h1{text-wrap:balance}
+header{border-top:5px solid;padding:16px 0 26px}
+nav,.tag{display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:720;letter-spacing:.12em;text-transform:uppercase;color:var(--pool)}
+h1{font-size:clamp(38px,6vw,74px);letter-spacing:-.055em;line-height:1.05;margin:18px 0 12px}
+h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.04em;line-height:1.14;margin:6px 0 10px}
+h3{font-size:17px;letter-spacing:-.02em;margin-bottom:12px}
+p,small,footer,figcaption{color:var(--muted)}
+header p{font-size:18px;max-width:810px}
+section,footer{border-top:1px solid var(--line);padding:26px 0}
+.split{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:5%}
+.controls{display:flex;gap:12px;align-items:end;margin:18px 0}
+label{display:block;font-weight:650;font-size:13px;flex:1;min-width:0}
+select,button{font:inherit;color:inherit;border:1px solid #97adaf;border-radius:5px;background:white;cursor:pointer}
+select{display:block;width:100%;margin-top:6px;padding:9px 6px;font-size:15px}
+:focus-visible{outline:3px solid #087ccd;outline-offset:3px}
+.pair{display:grid;gap:14px;grid-template-columns:1fr 1fr;margin:18px 0}
+.pair div{border-top:3px solid;padding-top:8px;font-weight:650;font-size:14px}
+.big{display:block;font-size:clamp(28px,4.1vw,55px);font-weight:700;letter-spacing:-.05em}
+.pool{color:var(--pool)}.alt{color:var(--alt)}
+#metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;font-size:14px;margin-bottom:15px}
+#metrics div{border-top:1px solid var(--line);padding:8px 0}#metrics b{display:block;font-size:22px}
+figure{background:#edf2f0;padding:18px;border-top:2px solid var(--ink);align-self:start}
+small,footer,figcaption{font-size:14px}
+#grid{display:grid;gap:6px;margin:12px 0}
+#grid button{position:relative;text-align:left;min-height:80px;padding:6px 7px;font-size:13px;border:1px solid var(--line)}
+#grid button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:0}
+#grid i{display:block;height:7px;max-width:100%;margin-top:7px}
+#grid .off{background:repeating-linear-gradient(-45deg,#e6eeeb,#e6eeeb 4px,#dde7e4 4px,#dde7e4 6px);color:var(--muted)}
+#grid .off span{display:block;margin-top:8px}
+#detail{min-height:80px;border-top:1px solid #abc4be;margin:16px 0 6px;padding-top:12px;font-size:15px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;background:currentColor;margin-right:5px}
+.bars{display:grid;gap:14px;margin:18px 0}
+.bar{font-size:14px;display:grid;grid-template-columns:105px 1fr 73px;align-items:center;gap:10px}
+.bar b{text-align:right}.track{background:#dce5e3}.fill{height:16px;background:var(--pool)}
+.bar+.bar .fill{background:var(--alt)}
+.note{font-size:14px;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-bottom:14px}
+td,th{border-bottom:1px solid var(--line);text-align:right;padding:10px 3px}
+td:first-child,th:first-child{text-align:left}
+a{color:var(--pool)}
+@media(max-width:800px){
+.split{grid-template-columns:1fr;gap:18px}.big{font-size:clamp(26px,8vw,48px)}
+body{padding:15px 4vw}figure{padding:14px}.bar{grid-template-columns:84px 1fr 64px;gap:6px;font-size:13px}
+#grid button{padding:6px 3px;font-size:12px}.controls{flex-wrap:wrap}.controls label{flex-basis:35%}
+.controls label:first-child{flex-basis:100%}table{font-size:12px}td,th{padding:9px 2px}
+}
+</style>
+<header>
+<nav><span>ChunkBias / Training objectives</span><span>03</span></nav>
+<h1>When every weight is one</h1>
+<p>Two windows contain two and four valid actions. Pool the six errors and the first window gets a third of the weight. Average the two windows and it gets half. Which mean did you intend to train on?</p>
+</header>
+<noscript>Enable JavaScript to inspect the local measurements.</noscript>
+<section class="split">
+<div>
+<div class="tag">01 / Controlled errors</div>
+<h2>Follow one prediction</h2>
+<div class="controls"><label>Example<select id="fixture">
+<option value="two-windows">Two unequal windows</option><option value="masked">Masked prefix</option>
+<option value="cropped">Overlapping crops</option><option value="weights">Repeated draw, weights 0 and 2</option>
+<option value="scale">Double all weights</option><option value="equal">Identical objectives</option>
+</select></label></div>
+<div class="pair" aria-live="polite"><div class="pool">Pooled loss<strong class="big" id="pooled"></strong></div><div class="alt">Weighted loss<strong class="big" id="provided"></strong></div></div>
+<div id="metrics"></div>
+<p id="explain"></p>
+</div>
+<figure>
+<h3>Coefficient by draw and prediction slot</h3>
+<small><span class="pool"><i class="dot"></i>Pooled valid</span> &nbsp; <span class="alt"><i class="dot"></i>Weighted windows</span></small>
+<div id="grid"></div>
+<div id="detail" aria-live="polite"></div>
+<figcaption>Each row is one draw. Choose a cell to see the original frame and both contributions. Bars share a common maximum within each example. Stripes mark inactive slots.</figcaption>
+</figure>
+</section>
+<section class="split">
+<div>
+<div class="tag">02 / Episode length replay</div>
+<h2>Who gets the last ten actions?</h2>
+<p>Every frame can start a forward window. Shuffle once per seed and drop incomplete batches. Half and zero change the weights of the final ten starts in each episode.</p>
+<div class="controls">
+<label>Dataset<select id="dataset"><option value="so101">SO-101</option><option value="tape">ALOHA tape</option><option value="pack">Packing</option></select></label>
+<label>Horizon<select id="h"><option>10</option><option>30</option><option selected>50</option></select></label>
+<label>Batch<select id="b"><option>1</option><option>8</option><option selected>32</option></select></label>
+</div>
+<p id="metadata"></p>
+</div>
+<figure><h3>Share on final ten targets</h3>
+<div class="bars" id="tails"></div>
+<figcaption id="range"></figcaption>
+<p class="note">Each bar averages ten seed-specific shares. Only the lengths come from recordings. Masks and sample weights are simulated.</p></figure>
+</section>
+<section class="split">
+<div>
+<div class="tag">03 / BodenAI scheduling</div>
+<h2>Keep the starts. Split the batch.</h2>
+<p>One update contains 32 human starts. Split it into smaller groups and average their valid-action means equally. Sorting by valid count also changes which draws meet.</p>
+<div class="controls">
+<label>Local group size<select id="local"><option>32</option><option>16</option><option>8</option><option>4</option><option>2</option><option>1</option></select></label>
+<label>Target region<select id="region"><option value="short">Runs under 100</option><option value="tail">Final ten in run</option></select></label>
+</div>
+<p id="sensitivity"></p>
+</div>
+<figure><h3>Share on selected human targets</h3><div class="bars" id="schedule"></div>
+<figcaption>Horizon 100. Each of ten shuffles retains the same 506,816 draws across comparisons. Every human row in the window qualifies, even in a later run.</figcaption></figure>
+</section>
+<section class="split">
+<div>
+<div class="tag">04 / Synthetic veto</div>
+<h2>Can starts exclude targets?</h2>
+<p>Mark the last ten human actions in each run. An earlier window can still contain a marked action. To guarantee zero exposure with nonnegative weights, remove every start that reaches one.</p>
+<div class="controls"><label>Forward horizon<select id="veto"><option>10</option><option>50</option><option selected>100</option></select></label></div>
+<p id="certificate"></p>
+</div>
+<figure><h3>Excluding 63,601 marked actions</h3>
+<table><thead><tr><th>Rule</th><th>Marked<br>share</th><th>Other<br>rows lost</th><th>Total<br>scale</th></tr></thead><tbody id="rules"></tbody></table>
+<figcaption>All 506,832 starts, equal windows. Direct masking recomputes the valid count. Empty windows contribute zero. The marked region is a test case, with no quality judgment.</figcaption></figure>
+</section>
+<footer>Direct coefficients describe how errors enter a scalar loss. They cannot establish gradient magnitude, learning utility or task success. TV means total variation. The gap is redistribution hidden by source aggregation. &nbsp; <a href="objectives.md">Methods and reproduction</a> · <a href="audit.md">Audit guide</a> · <a href="objectives.csv">270 runs</a> · <a href="stress.html">Timing study</a><br>
+BodenAI (2026), RW-RL-HIL-Dataset. Human ranges adapted into forward targets, partitions and artificial exclusions under CC BY 4.0. <a href="../DATA_SOURCES.md">Sources and attribution</a>.</footer>
+<script>
+const data=__DATA__;
+const el=id=>document.getElementById(id), value=id=>el(id).value;
+const pct=x=>(100*x).toFixed(2)+'%', num=x=>x.toLocaleString('en-US'), fmt=x=>Number(x.toFixed(6)).toString();
+const avg=(rows,key)=>rows.reduce((s,r)=>s+r[key],0)/rows.length;
+function bars(id,rows){
+  const max=Math.max(...rows.map(r=>r[1]));
+  el(id).innerHTML=rows.map(([name,x])=>'<div class="bar"><span>'+name+'</span><div class="track"><div class="fill" style="width:'+100*x/max+'%"></div></div><b>'+pct(x)+'</b></div>').join('');
+}
+function example(){
+  const name=value('fixture'), r=data.fixtures[name], d=r.diff;
+  for(const k of ['pooled','provided'])el(k).textContent=fmt(r.objectives[k].loss);
+  el('metrics').innerHTML=[['Source TV',d.source_tv],['Occurrence TV',d.occurrence_tv],['Hidden TV',d.hidden_tv],['Scale change',d.scale_delta]].map(([k,v])=>'<div>'+k+'<b>'+fmt(v)+'</b></div>').join('');
+  el('explain').textContent={
+    'two-windows':'Both weights are one. Each valid prediction in the shorter window moves from 1/6 to 1/4.',
+    masked:'The same frame occurs in different contexts. Changes cancel by source, yet the loss rises by one sixth.',
+    cropped:'Crops repeat original frames at different slots. Even suffix padding alone can hide the redistribution.',
+    weights:'Only the second draw counts. Its errors differ from the first draw, even though both use the same source frames.',
+    scale:'Both normalized distributions agree. Doubling the weights doubles the scalar loss and the total coefficient.',
+    equal:'The windows have equal valid counts and unit weights. Every coefficient agrees.'
+  }[name];
+  const grid=el('grid'), max=Math.max(...r.slots.flatMap(s=>[s.coefficients.pooled,s.coefficients.provided]));
+  grid.replaceChildren();
+  grid.style.gridTemplateColumns='repeat('+(1+Math.max(...r.slots.map(s=>s.slot)))+',minmax(0,1fr))';
+  for(const s of r.slots){
+    const btn=document.createElement('button'), c=s.coefficients;
+    btn.textContent=(s.source==='episode'?'Row ':s.source+' · ')+s.frame;
+    btn.setAttribute('aria-label','Draw '+s.draw+', slot '+s.slot+', source '+s.source+', frame '+s.frame);
+    if(s.active){
+      for(const [k,color] of [['pooled','pool'],['provided','alt']]){
+        const bar=document.createElement('i');bar.style.background='var(--'+color+')';bar.style.width=100*c[k]/max+'%';btn.append(bar);
+      }
+    }else{btn.className='off';btn.innerHTML+='<span>Masked</span>'}
+    btn.onclick=()=>{
+      for(const cell of grid.children)cell.setAttribute('aria-pressed',cell===btn);
+      el('detail').textContent='Draw '+s.draw+' · Start '+s.start+' · Slot '+s.slot+' · Frame '+s.frame+
+        ' · Weight '+s.weight+'. '+(s.active?s.valid+' valid here, '+s.batch_valid+' in the batch. Error '+s.error+
+        ' × coefficient '+fmt(c.pooled)+' → '+fmt(c.provided)+'. Contribution '+fmt(s.error*c.pooled)+' → '+fmt(s.error*c.provided)+'.':'This masked copy receives zero in both reductions.');
+    };
+    grid.append(btn);
+  }
+  grid.children[Math.max(0,r.slots.findIndex(s=>s.coefficients.pooled!==s.coefficients.provided))].click();
+}
+function replay(){
+  const rows=data.replay.filter(r=>r.dataset===value('dataset')&&r.horizon===+value('h')&&r.batch===+value('b'));
+  bars('tails',[['Pooled','batch_valid'],['Window','sample_unit'],['Half','sample_half'],['Zero','sample_zero']].map(([label,k])=>[label,avg(rows,k)]));
+  el('metadata').textContent='With unit weights, mean occurrence TV is '+fmt(avg(rows,'ones_occurrence'))+' and source TV is '+fmt(avg(rows,'ones_source'))+'.';
+  el('range').textContent='Zeroing late starts leaves total scale '+fmt(avg(rows,'sample_zero_scale'))+' and absolute tail mass '+fmt(avg(rows,'sample_zero_absolute'))+'. Each shuffle keeps '+num(rows[0].used)+' starts.';
+}
+function scheduling(){
+  const region=value('region'), rows=data.partition.rows;
+  const share=(schedule,b)=>avg(rows.filter(r=>r.schedule===schedule&&r.b===b),region);
+  const base=share('shuffle',32), random=share('shuffle',+value('local'));
+  bars('schedule',[['Full batch',base],['Shuffled',random],['Sorted',share('bucket',+value('local'))],['Window',share('shuffle',1)]]);
+  el('sensitivity').textContent='Splitting in shuffle order changes this share by '+((random-base)*100).toFixed(2)+' percentage points. Singletons recover the equal-window mean on these nonempty draws.';
+}
+function support(){
+  const x=data.exclusion.find(r=>r.h===+value('veto'));
+  el('rules').innerHTML=[['Baseline','baseline'],['Zero marked starts','zero_starts'],['Safe starts','safe'],['Direct mask','direct_mask']].map(([label,k])=>{
+    const a=x.rules[k];return '<tr><td>'+label+'</td><td>'+pct(a.unwanted_share)+'</td><td>'+num(x.desired-a.retained)+'</td><td>'+a.total.toFixed(3)+'</td></tr>';
+  }).join('');
+  el('certificate').textContent='Zeroing marked starts still reaches '+num(x.rules.zero_starts.hit)+' marked actions. Safe starts retain at most '+num(x.max_retained)+' of '+num(x.desired)+' desired actions.';
+}
+for(const [ids,fn] of [[['fixture'],example],[['dataset','h','b'],replay],[['local','region'],scheduling],[['veto'],support]]){
+  for(const id of ids)el(id).onchange=fn;
+  fn();
+}
+</script>
+</html>

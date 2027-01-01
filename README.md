@@ -1,6 +1,37 @@
 # ChunkBias
 
-ChunkBias is an offline Python tool for robot-learning datasets. It measures how often each action becomes a training target, tests sensitivity to annotation timing and extracts human corrections with their context.
+ChunkBias checks **which robot actions your training loss weights, and by how much**. Use it before a sweep to catch a change in supervision when you turn on sample weighting, split a batch, or exclude a correction. The audit runs offline and never edits training weights.
+
+**0.3.0rc1** is a local release candidate. See the [CI changes](CHANGELOG.md) and [integration limits](docs/limitations.md#training-objective-audits) before adopting it.
+
+In a controlled LeRobot 0.7.1 PI0 update, enabling all-one weights changed the loss from **2.166667 to 2.0**. One window had two valid actions and another had four. Averaging their means gave the shorter window half the weight. Pooling valid actions gave it a third.
+
+## Check a loss in five minutes
+
+From this checkout with Python 3.12, run a small CPU example. The core package needs NumPy and PyArrow. Framework integration is optional.
+
+```sh
+python -m pip install .
+chunkbias audit examples/objectives/two-windows.json
+chunkbias audit examples/objectives/masked.json --reference pooled --candidate provided --max-occurrence-tv 0 --json
+```
+
+The second audit intentionally exits **1**. Every original frame keeps the same total weight, yet a prediction of frame 1 changes from 1/4 to 1/3. The report identifies the draw, group, starting frame and prediction slot. Set thresholds against your own intended objective. No training rule is universally preferable.
+
+| Decision | Command |
+|---|---|
+| Did the same predictions receive the intended coefficients? | `chunkbias audit` |
+| Would batching, bucketing or accumulation change them? | `chunkbias partition` |
+| Can start weights exclude targets without losing other actions? | `chunkbias exclude` |
+| Which actions can appear under a proposed sampler or mask? | `chunkbias exposure`, `events`, `rebalance` |
+| How sensitive is supervision to timing? | `chunkbias stress` |
+| Are my labels and clips valid? | `chunkbias inspect`, `validate`, `extract` |
+
+[Five-minute walkthrough](docs/quickstart.md) · [Trace format, math and PI0 integration](docs/audit.md) · [Research article](docs/objectives.md) · [Offline interactive report](docs/objectives.html)
+
+**For CI**, choose both objectives in `audit`. A `partition` check uses the recorded reduction unless you specify `--reducer`. If the trace lacks `observed`, name the reducer for any threshold. The [three-draw regression](docs/audit.md#schedule-assumptions) shows how an accidental pooled comparison can otherwise pass. Exclusion residuals use equal-window interventions. Treat exit 2 as an unverifiable check.
+
+The audit measures direct loss coefficients on declared draws and masks. It cannot infer gradient magnitude, policy quality or task success. The PI0 check uses controlled error tensors. A separate small ACT control runs live CPU updates on recorded data. See [scope and limitations](docs/limitations.md).
 
 ## One frame early, one frame late
 
@@ -62,7 +93,7 @@ print(weights.mass)          # [0.33333333 0.33333333 0.33333333]
 print(weights.window(0, 2))  # [0.16666667 0.        ]
 ```
 
-## Reproduce both studies
+## Reproduce the exposure and timing studies
 
 The first command downloads nine pinned episode summaries (1.10 MB), checks their SHA-256 digests and compares counts with literal windows. No video, model or action vectors are needed. For repeats omit `--download` and choose fresh output paths.
 

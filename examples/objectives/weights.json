@@ -1,0 +1,49 @@
+{
+  "lengths": {
+    "episode": 2
+  },
+  "groups": [
+    [
+      {
+        "source": "episode",
+        "start": 0,
+        "ids": [
+          0,
+          1
+        ],
+        "mask": [
+          true,
+          true
+        ],
+        "weight": 0,
+        "errors": [
+          0,
+          0
+        ]
+      },
+      {
+        "source": "episode",
+        "start": 0,
+        "ids": [
+          0,
+          1
+        ],
+        "mask": [
+          true,
+          true
+        ],
+        "weight": 2,
+        "errors": [
+          1,
+          1
+        ]
+      }
+    ]
+  ],
+  "focus": [
+    [
+      "episode",
+      1
+    ]
+  ]
+}

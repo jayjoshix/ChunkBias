@@ -1,0 +1,66 @@
+{
+  "lengths": {
+    "episode": 2
+  },
+  "groups": [
+    [
+      {
+        "source": "episode",
+        "start": 0,
+        "ids": [
+          0,
+          0
+        ],
+        "mask": [
+          true,
+          false
+        ],
+        "weight": 1,
+        "errors": [
+          1,
+          0
+        ]
+      },
+      {
+        "source": "episode",
+        "start": 0,
+        "ids": [
+          0,
+          1
+        ],
+        "mask": [
+          true,
+          true
+        ],
+        "weight": 1,
+        "errors": [
+          0,
+          0
+        ]
+      },
+      {
+        "source": "episode",
+        "start": 1,
+        "ids": [
+          1,
+          1
+        ],
+        "mask": [
+          true,
+          false
+        ],
+        "weight": 1,
+        "errors": [
+          1,
+          0
+        ]
+      }
+    ]
+  ],
+  "focus": [
+    [
+      "episode",
+      1
+    ]
+  ]
+}

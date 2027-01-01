@@ -14,4 +14,8 @@ The [timing study](docs/stress.md), [figure](docs/stress.svg) and [offline repor
 
 ## Optional integration samples
 
+The [objective study](docs/objectives.md) uses the same nine BodenAI summaries. The derived tables add shuffled and sorted batch schedules, an artificial run-end exclusion and a support calculation. The same CC BY 4.0 credit and adaptation terms apply.
+
+The [episode length fixture](examples/objectives/lengths.json) records pinned metadata URLs, SHA-256 hashes of the original metadata and lengths for [Killian74 SO-101](https://huggingface.co/datasets/Killian74/so101_pick_place_dual_cam_2/tree/3ecd5a5147e52041e13624cbd64ff08359670ff1), [LeRobot ALOHA tape](https://huggingface.co/datasets/lerobot/aloha_static_tape/tree/81bf764cfa499fa842ff9e6712e3ca2c5b239721) and [lucasngoo dual-arm packing](https://huggingface.co/datasets/lucasngoo/humanoid-packing-dual-arms/tree/c524c46ef92726186ebd7692d2d79a39f62fd028). Only lengths enter the simulations. The small synthetic counterexamples and controlled verification scripts adapt the supplied ChunkBias v0.3 research and supplementary review materials. The optional ACT and ridge checks use the separate pick and toy samples below.
+
 [Acquisition code](examples/fetch.py) fetches selected files directly from the publishers. [Sample revisions, terms and selection](docs/dataset-investigation.md) cover BodenAI, Zahardk’s pick_hil and TakuyaHiraoka’s SO-101 recordings. Check the respective terms before reuse. No raw dataset, video, model weights or third-party implementation is bundled.

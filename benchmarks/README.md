@@ -1,5 +1,27 @@
 # Sequential CPU measurements
 
+## Objective audit development measurements
+
+These newer Windows CPU observations use Python 3.12.5, NumPy 2.2.6 and a fresh process per run. They include construction of each synthetic group, validation, fingerprinting and all three pairwise comparisons. They exclude interpreter startup, imports from the timer, optional slot emission and file I/O. Peak process working set includes imports. Other verification jobs ran concurrently, so the times are indicative.
+
+| Batch 32, horizon 50, 1,024 possible source rows | Slots | Wall s | Peak MiB |
+|---|---:|---:|---:|
+| 256 groups, unit weights | 409,600 | 7.91 | 34.89 |
+| 256 groups, distinct sample weights | 409,600 | 6.79 | 36.07 |
+| 1,024 groups, unit weights | 1,638,400 | 37.58 | 34.82 |
+
+```sh
+python benchmarks/measure_audit.py
+python benchmarks/measure_audit.py --unique
+python benchmarks/measure_audit.py --groups 1024
+```
+
+The streaming path retains a coefficient histogram and source totals. Unique coefficients increase memory. Increasing repetition on a fixed registry does not require keeping past batches. The bulk [research replay](../docs/objectives.md#reproduction) uses count arrays and compressed target intervals. The metadata, 120 schedule rows and 12 exclusion scenarios together took 56.87 s with peak working set 141.98 MiB, including imports and writing the study files.
+
+The [PI0 verification](../examples/verify_pi0.py) reports paired unrecorded and recorded seconds. Across 494 controlled CPU updates per arm (247 batches × two reductions), calls to the trainer took 1.22 s without the observer and 5.76 s with it. The timed region includes hook setup, metadata validation and capture, excluding model construction and subsequent offline auditing. The model returned controlled error tensors. Real device synchronization costs, pretrained inference time and distributed throughput remain unmeasured.
+
+## Dataset processing
+
 Two passes on Windows x64, Intel Core i5-8350U, CPython 3.12.5, local disk, LeRobot 0.7.1, PyAV 15.1.0. Each call ran in a new Python process. The order was inspect, validate with headers, manifest, export, verify on pick, then the same on takeover, repeated once. No benchmark jobs overlapped. Other system load and filesystem caching were uncontrolled. Two observations cannot establish sustained throughput.
 
 [measure.py](measure.py) starts timing after ChunkBias imports. Lazy library loads, staging and finalization are included. Network downloads and CLI printing are excluded. Peak is process peak working set in MiB, including imports. These runs preceded the last data-shard reference check and failure-cleanup change.

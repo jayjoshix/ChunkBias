@@ -1,0 +1,66 @@
+{
+  "lengths": {
+    "a": 2,
+    "b": 4
+  },
+  "focus": [
+    [
+      "a",
+      0
+    ],
+    [
+      "a",
+      1
+    ]
+  ],
+  "groups": [
+    [
+      {
+        "source": "a",
+        "start": 0,
+        "weight": 1,
+        "ids": [
+          0,
+          1,
+          1,
+          1
+        ],
+        "mask": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "errors": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "source": "b",
+        "start": 0,
+        "weight": 1,
+        "ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "mask": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "errors": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  ]
+}

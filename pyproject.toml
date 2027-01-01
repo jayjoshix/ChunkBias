@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chunkbias"
-version = "0.2.0"
+version = "0.3.0rc1"
 authors = [{name = "Jay Joshi"}]
 license = "MIT"
 license-files = ["LICENSE", "DATA_SOURCES.md"]
-description = "Measure action target exposure, validate interventions and extract LeRobot context windows"
+description = "Audit action loss coefficients, measure target exposure and extract LeRobot context windows"
 requires-python = ">=3.12"
 readme = "README.md"
 dependencies = ["pyarrow==26.0.1", "numpy==2.2.6"]
